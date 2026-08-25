@@ -1,0 +1,2860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0" />
+  <title>VORTEX — Painel do Personal v1.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600;700;900&display=swap"
+    rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <script>var _ow = console.warn; console.warn = function (m) { if (typeof m === "string" && m.indexOf("Babel") > -1) return; _ow.apply(console, arguments) };</script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #06080e;
+      color: #e8edf8;
+      font-family: 'Oswald', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    #root {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      font-family: 'Oswald', system-ui, sans-serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 3px;
+      height: 3px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(200, 241, 53, .2);
+      border-radius: 3px
+    }
+
+    select option {
+      background: #10141f;
+      color: #e8edf8;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #c8f135;
+      outline-offset: 2px;
+    }
+
+    #ld {
+      position: fixed;
+      inset: 0;
+      background: #06080e;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ld-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 56px;
+      letter-spacing: 8px;
+      background: linear-gradient(135deg, #c8f135, #7ecb20);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .ld-sub {
+      color: #6b7894;
+      font-size: 11px;
+      letter-spacing: 4px;
+      margin-bottom: 40px;
+    }
+
+    .ld-track {
+      width: 180px;
+      height: 2px;
+      background: rgba(200, 241, 53, .15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .ld-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #c8f135, #7ecb20);
+      animation: ldA 1.5s ease forwards;
+    }
+
+    @keyframes ldA {
+      from {
+        width: 0
+      }
+
+      to {
+        width: 100%
+      }
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1)
+      }
+
+      50% {
+        transform: scale(1.2)
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .page-content {
+      animation: pageIn .2s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="ld">
+    <div class="ld-logo">brapp</div>
+    <div class="ld-sub">PAINEL DO PERSONAL</div>
+    <div class="ld-track">
+      <div class="ld-bar"></div>
+    </div>
+  </div>
+  <div id="root"></div>
+  <script type="text/babel" data-presets="react">
+    const { useState, useEffect, useRef, useCallback, useMemo } = React;
+    // VORTEX — Painel do Personal / Coach v1.0
+    // Dashboard completo para instrutor e dono de academia
+
+
+
+    // ── Design System ─────────────────────────────────────────────────
+    const C = {
+      bg: "#06080e", bg1: "#0b0e17", bg2: "#10141f", bg3: "#161b28", bg4: "#1d2333",
+      lime: "#c8f135", limeD: "rgba(200,241,53,0.1)", limeGlow: "0 0 28px rgba(200,241,53,0.3)",
+      g1: "linear-gradient(135deg,#c8f135,#7ecb20)",
+      text: "#e8edf8", muted: "#6b7894", dim: "#2e3a52", border: "#1a2035", borderHi: "#26304a",
+      blue: "#3b82f6", cyan: "#06d6d6", orange: "#ff7c40", red: "#ff4560",
+      green: "#22d07a", purple: "#a855f7", gold: "#f5b731",
+      accentRgb: "200,241,53",
+    };
+
+    // ── Static Data ───────────────────────────────────────────────────
+    const NOW = Date.now();
+    const DAY = 86400000;
+
+    const GYMS = [
+      { id: "g1", name: "VORTEX Moema", city: "São Paulo" },
+      { id: "g2", name: "VORTEX Pinheiros", city: "São Paulo" },
+      { id: "g3", name: "VORTEX Santos", city: "Santos" },
+    ];
+
+    const INIT_STUDENTS = [
+      { id: 1, name: "Bruno Rafael", plan: "Hipertrofia", status: "active", coins: 340, streak: 7, sessions: 47, weight: 74.2, gym: "g1", goal: "Ganho de massa", col: "#c8f135", dob: "1995-05-14", phone: "(11)99201-4455", email: "lucas@email.com", payStatus: "paid", payDue: new Date(NOW + 15 * DAY), lastVisit: new Date(NOW - 1 * DAY) },
+      { id: 2, name: "Maria Souza", plan: "Emagrecimento", status: "alert", coins: 120, streak: 0, sessions: 22, weight: 68.5, gym: "g1", goal: "Perda de peso", col: "#3b82f6", dob: "1990-11-22", phone: "(11)98123-6677", email: "maria@email.com", payStatus: "overdue", payDue: new Date(NOW - 3 * DAY), lastVisit: new Date(NOW - 6 * DAY) },
+      { id: 3, name: "Pedro Alves", plan: "Força", status: "active", coins: 550, streak: 14, sessions: 63, weight: 88.0, gym: "g1", goal: "Aumentar força", col: "#ff7c40", dob: "1988-03-30", phone: "(11)97765-3322", email: "pedro@email.com", payStatus: "paid", payDue: new Date(NOW + 22 * DAY), lastVisit: new Date(NOW - 2 * DAY) },
+      { id: 4, name: "Carla Mendes", plan: "Condicionamento", status: "active", coins: 720, streak: 18, sessions: 71, weight: 62.1, gym: "g2", goal: "Condicionamento", col: "#a855f7", dob: "1993-07-18", phone: "(11)96543-1199", email: "carla@email.com", payStatus: "paid", payDue: new Date(NOW + 8 * DAY), lastVisit: new Date(NOW - 1 * DAY) },
+      { id: 5, name: "Thiago Gomes", plan: "Hipertrofia", status: "alert", coins: 60, streak: 0, sessions: 15, weight: 82.3, gym: "g1", goal: "Ganho de massa", col: "#06d6d6", dob: "1997-09-05", phone: "(11)95432-8800", email: "thiago@email.com", payStatus: "pending", payDue: new Date(NOW + 1 * DAY), lastVisit: new Date(NOW - 8 * DAY) },
+      { id: 6, name: "Ana Beatriz", plan: "Definição", status: "active", coins: 290, streak: 5, sessions: 38, weight: 55.8, gym: "g2", goal: "Definição muscular", col: "#f5b731", dob: "1996-12-01", phone: "(11)94567-2211", email: "ana@email.com", payStatus: "paid", payDue: new Date(NOW + 30 * DAY), lastVisit: new Date(NOW - 1 * DAY) },
+      { id: 7, name: "Rafael Costa", plan: "Emagrecimento", status: "inactive", coins: 0, streak: 0, sessions: 8, weight: 95.0, gym: "g1", goal: "Perda de peso", col: "#ff4560", dob: "1985-06-12", phone: "(11)93456-5544", email: "rafael@email.com", payStatus: "overdue", payDue: new Date(NOW - 15 * DAY), lastVisit: new Date(NOW - 21 * DAY) },
+      { id: 8, name: "Fernanda Lima", plan: "Condicionamento", status: "active", coins: 180, streak: 3, sessions: 29, weight: 59.4, gym: "g2", goal: "Saúde geral", col: "#22d07a", dob: "1991-04-27", phone: "(11)92345-7788", email: "ferna@email.com", payStatus: "paid", payDue: new Date(NOW + 18 * DAY), lastVisit: new Date(NOW - 2 * DAY) },
+    ];
+
+    const INIT_WORKOUTS = [
+      {
+        id: 1, name: "Treino A — Peito & Tríceps", stuId: 1, dur: 55, exs: [
+          { name: "Supino Reto (Barra)", sets: 4, reps: 12, kg: 80, rest: 60, muscle: "Peitoral" },
+          { name: "Supino Inclinado (Halteres)", sets: 3, reps: 10, kg: 65, rest: 60, muscle: "Peitoral" },
+          { name: "Crossover (Polia Alta)", sets: 3, reps: 15, kg: 20, rest: 45, muscle: "Peitoral" },
+          { name: "Tríceps Pulley (Barra Reta)", sets: 4, reps: 12, kg: 40, rest: 45, muscle: "Tríceps" },
+          { name: "Tríceps Corda", sets: 3, reps: 12, kg: 12, rest: 45, muscle: "Tríceps" },
+        ], updAt: NOW - 2 * DAY
+      },
+      {
+        id: 2, name: "Treino B — Costas & Bíceps", stuId: 1, dur: 60, exs: [
+          { name: "Puxada Frontal (Aberta)", sets: 4, reps: 12, kg: 70, rest: 60, muscle: "Latíssimo" },
+          { name: "Remada Curvada (Barra)", sets: 4, reps: 10, kg: 60, rest: 60, muscle: "Romboides" },
+          { name: "Rosca Direta (Barra Reta)", sets: 3, reps: 12, kg: 35, rest: 45, muscle: "Bíceps" },
+        ], updAt: NOW - 2 * DAY
+      },
+      {
+        id: 3, name: "Lower Body Power", stuId: 3, dur: 70, exs: [
+          { name: "Agachamento Livre (Barra)", sets: 5, reps: 8, kg: 100, rest: 90, muscle: "Quadríceps" },
+          { name: "Leg Press 45°", sets: 4, reps: 12, kg: 200, rest: 75, muscle: "Quadríceps" },
+          { name: "Cadeira Extensora", sets: 3, reps: 15, kg: 60, rest: 45, muscle: "Quadríceps" },
+        ], updAt: NOW - 5 * DAY
+      },
+      {
+        id: 4, name: "Full Body Cardio", stuId: 2, dur: 45, exs: [
+          { name: "Esteira 20min", sets: 1, reps: 1, kg: 0, rest: 0, muscle: "Cardio" },
+          { name: "Bicicleta", sets: 1, reps: 1, kg: 0, rest: 0, muscle: "Cardio" },
+          { name: "Abdominal Crunch", sets: 3, reps: 20, kg: 0, rest: 30, muscle: "Abdômen" },
+        ], updAt: NOW - 10 * DAY
+      },
+    ];
+
+    const INIT_DIETS = [
+      { id: 1, stuId: 1, name: "Dieta de Hipertrofia", cal: 3200, prot: 180, carb: 380, fat: 85, obs: "Foco em proteína no pós-treino. Evitar açúcar refinado.", updAt: NOW - 3 * DAY },
+      { id: 2, stuId: 2, name: "Dieta Hipocalórica", cal: 1800, prot: 140, carb: 180, fat: 60, obs: "Déficit calórico moderado. Manter proteína alta.", updAt: NOW - 7 * DAY },
+      { id: 3, stuId: 3, name: "Dieta de Força", cal: 3800, prot: 200, carb: 450, fat: 100, obs: "Alta densidade calórica. Carboidratos complexos.", updAt: NOW - 4 * DAY },
+    ];
+
+    const INIT_MEASURES = {
+      1: [{ date: "2024-01-15", peso: 70.0, altura: 178, peito: 95, cintura: 82, braco: 36, bf: 18, obs: "Início do programa" },
+      { date: "2024-03-01", peso: 72.5, altura: 178, peito: 97, cintura: 80, braco: 37, bf: 16, obs: "Bom progresso" },
+      { date: "2024-05-10", peso: 74.2, altura: 178, peito: 100, cintura: 79, braco: 38, bf: 15, obs: "Excelente evolução" }],
+      2: [{ date: "2024-02-01", peso: 73.0, altura: 165, peito: 88, cintura: 74, braco: 29, bf: 28, obs: "Início" },
+      { date: "2024-04-15", peso: 70.5, altura: 165, peito: 86, cintura: 72, braco: 28, bf: 25, obs: "Progresso ok" },
+      { date: "2024-06-20", peso: 68.5, altura: 165, peito: 84, cintura: 70, braco: 27, bf: 22, obs: "Consistente" }],
+      3: [{ date: "2024-01-10", peso: 82.0, altura: 182, peito: 108, cintura: 88, braco: 42, bf: 20, obs: "Boa base" },
+      { date: "2024-04-20", peso: 85.0, altura: 182, peito: 112, cintura: 87, braco: 44, bf: 18, obs: "Evoluindo" },
+      { date: "2024-07-01", peso: 88.0, altura: 182, peito: 116, cintura: 86, braco: 45, bf: 16, obs: "Ótimo!" }],
+    };
+
+    const PLANS = [
+      { id: "basic", name: "Básico", price: 89.90, features: ["Acesso livre", "Vestiário", "Área cardio"] },
+      { id: "plus", name: "Plus", price: 139.90, features: ["Básico +", "Musculação", "2 aulas grupo/sem"] },
+      { id: "vip", name: "VIP", price: 199.90, features: ["Plus +", "Aulas ilimitadas", "Personal 2x/sem"] },
+    ];
+
+    const EXERCISES_DB = [
+      "Supino Reto (Barra)", "Supino Inclinado (Halteres)", "Crossover (Polia Alta)", "Peck Deck (Voador)",
+      "Puxada Frontal (Aberta)", "Remada Curvada (Barra)", "Remada Unilateral", "Levantamento Terra",
+      "Agachamento Livre", "Leg Press 45°", "Cadeira Extensora", "Cadeira Flexora", "Stiff",
+      "Desenvolvimento (Military Press)", "Elevação Lateral", "Crucifixo Inverso",
+      "Rosca Direta (Barra Reta)", "Rosca Alternada", "Rosca Martelo",
+      "Tríceps Pulley", "Tríceps Corda", "Tríceps Testa", "Dips Paralelas",
+      "Crunch", "Elevação de Pernas", "Prancha Isométrica", "Russian Twist",
+      "Panturrilha em Pé", "Panturrilha Sentado",
+      "Esteira", "Bicicleta Ergométrica", "Elíptico",
+    ];
+
+    const NOTIF_TYPES = [
+      { id: "msg", icon: "💬", label: "Mensagem" }, { id: "alert", icon: "⚠️", label: "Falta/Evasão" },
+      { id: "congrats", icon: "🏆", label: "Parabéns" }, { id: "update", icon: "📋", label: "Atualização" },
+      { id: "supp", icon: "💊", label: "Suplementação" }, { id: "sched", icon: "📅", label: "Reagendamento" },
+      { id: "goal", icon: "🎯", label: "Meta Atingida" }, { id: "tip", icon: "💡", label: "Dica de Treino" },
+    ];
+
+    const NOTIF_TEMPLATES = {
+      alert: (n) => `Olá ${n}! Notamos sua ausência esta semana. Tudo bem? Estamos aqui para ajudar! 💪`,
+      congrats: (n) => `Parabéns, ${n}! Você está arrasando! Seus resultados são incríveis. Continue assim! 🏆`,
+      goal: (n) => `${n}, você atingiu uma nova meta! Orgulhosos do seu progresso! 🎯`,
+      tip: (n) => `Dica para você, ${n}: lembre de hidratar bem antes do treino. Água é fundamental! 💧`,
+    };
+
+    // ── Helpers ────────────────────────────────────────────────────────
+    const ini = (n) => n.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+    const daysSince = (d) => Math.floor((NOW - new Date(d).getTime()) / DAY);
+    const fmtDate = (d) => new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+    const fmtAgo = (ts) => {
+      const s = Math.floor((NOW - ts) / 1000);
+      if (s < 60) return "agora";
+      if (s < 3600) return `${Math.floor(s / 60)}min`;
+      if (s < 86400) return `${Math.floor(s / 3600)}h`;
+      return `${Math.floor(s / 86400)}d`;
+    };
+    const statusOf = (s) => {
+      if (s.status === "inactive") return "inactive";
+      const d = daysSince(s.lastVisit);
+      if (d >= 7) return "alert";
+      return "active";
+    };
+    const payColor = (ps) => ({ paid: "#22d07a", pending: "#f5b731", overdue: "#ff4560" }[ps] || C.muted);
+
+    function readLS(key, def) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+      catch { return def; }
+    }
+    function writeLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch { }
+    }
+
+    // ── SVG Icons ──────────────────────────────────────────────────────
+    function Icon({ n, s = 18, c = "currentColor", w = 2 }) {
+      const P = {
+        grid: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></>,
+        users: <><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></>,
+        dumbbell: <><line x1="6.5" y1="6.5" x2="17.5" y2="17.5" /><path d="M8 8L5.5 10.5a2.83 2.83 0 000 4l4 4a2.83 2.83 0 004 0l2.5-2.5M16 16l2.5-2.5a2.83 2.83 0 000-4l-4-4a2.83 2.83 0 00-4 0L8 8" /></>,
+        salad: <><path d="M7 21h10" /><path d="M12 21a9 9 0 009-9H3a9 9 0 009 9z" /></>,
+        trending: <><polyline points="23 6 13.5 15.5 8.5 10.5 1 18" /><polyline points="17 6 23 6 23 12" /></>,
+        dollar: <><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" /></>,
+        bell: <><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 01-3.46 0" /></>,
+        chart: <><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></>,
+        settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" /></>,
+        trophy: <><path d="M6 9H4.5a2.5 2.5 0 010-5H6" /><path d="M18 9h1.5a2.5 2.5 0 000-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0012 0V2z" /></>,
+        alert: <><circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" /></>,
+        send: <><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></>,
+        plus: <><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>,
+        x: <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>,
+        check: <polyline points="20 6 9 17 4 12" />,
+        edit: <><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></>,
+        trash: <><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2" /></>,
+        copy: <><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" /></>,
+        search: <><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>,
+        logout: <><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>,
+        zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
+        ruler: <><path d="M21.3 8.7L8.7 21.3a2.4 2.4 0 01-3.4 0L2.7 18.7a2.4 2.4 0 010-3.4L15.3 2.7a2.4 2.4 0 013.4 0l2.6 2.6a2.4 2.4 0 010 3.4z" /><line x1="7.5" y1="10.5" x2="10" y2="13" /><line x1="11" y1="7" x2="13.5" y2="9.5" /></>,
+        download: <><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></>,
+        shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></>,
+        menu: <><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="18" x2="21" y2="18" /></>,
+        chevL: <polyline points="15 18 9 12 15 6" />,
+        chevR: <polyline points="9 18 15 12 9 6" />,
+        chevD: <polyline points="6 9 12 15 18 9" />,
+        eye: <><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></>,
+        user: <><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></>,
+        target: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></>,
+        whatsapp: <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />,
+      };
+      return (
+        <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {P[n]}
+        </svg>
+      );
+    }
+
+    // ── Reusable UI ────────────────────────────────────────────────────
+    function GlassCard({ children, style = {}, glow = false, hover = false, className = "" }) {
+      return (
+        <div className={className} style={{
+          background: "rgba(11,14,23,0.88)",
+          border: `1px solid ${C.border}`,
+          borderRadius: 16,
+          boxShadow: glow ? `0 0 24px rgba(${C.accentRgb},0.08)` : "none",
+          ...style,
+        }}>
+          {children}
+        </div>
+      );
+    }
+
+    function Avatar({ name, size = 36, col = "#c8f135" }) {
+      return (
+        <div style={{
+          width: size, height: size, borderRadius: size * 0.27,
+          background: `linear-gradient(135deg,${col}33,${col}55)`,
+          border: `1.5px solid ${col}66`,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          fontFamily: "'Bebas Neue',sans-serif", fontWeight: 900,
+          fontSize: size * 0.38, color: col, flexShrink: 0,
+        }}>
+          {ini(name)}
+        </div>
+      );
+    }
+
+    function StatusBadge({ status }) {
+      const cfg = {
+        active: { label: "● Ativo", bg: "rgba(34,208,122,.12)", color: C.green, border: "rgba(34,208,122,.25)" },
+        alert: { label: "⚠ Alerta", bg: "rgba(255,124,64,.12)", color: C.orange, border: "rgba(255,124,64,.25)" },
+        inactive: { label: "✕ Inativo", bg: "rgba(107,120,148,.1)", color: C.muted, border: "rgba(107,120,148,.2)" },
+      };
+      const s = cfg[status] || cfg.inactive;
+      return (
+        <span style={{
+          display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 9px",
+          borderRadius: 999, fontSize: 11, fontWeight: 700,
+          background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+        }}>
+          {s.label}
+        </span>
+      );
+    }
+
+    function PayBadge({ status }) {
+      const cfg = {
+        paid: { label: "✓ Pago", bg: "rgba(34,208,122,.1)", color: C.green, border: "rgba(34,208,122,.2)" },
+        pending: { label: "⏳ Pendente", bg: "rgba(245,183,49,.1)", color: C.gold, border: "rgba(245,183,49,.2)" },
+        overdue: { label: "✕ Vencido", bg: "rgba(255,69,96,.1)", color: C.red, border: "rgba(255,69,96,.2)" },
+      };
+      const s = cfg[status] || cfg.pending;
+      return (
+        <span style={{
+          display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px",
+          borderRadius: 999, fontSize: 10, fontWeight: 700,
+          background: s.bg, color: s.color, border: `1px solid ${s.border}`,
+        }}>
+          {s.label}
+        </span>
+      );
+    }
+
+    function ProgressBar({ pct, color = C.lime, height = 5 }) {
+      return (
+        <div style={{ height, background: C.dim, borderRadius: 999, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${Math.min(100, pct)}%`, background: color, borderRadius: 999, transition: "width .6s ease" }} />
+        </div>
+      );
+    }
+
+    function Toast({ msg, type, onHide }) {
+      useEffect(() => { const t = setTimeout(onHide, 3000); return () => clearTimeout(t); }, []);
+      const col = type === "error" ? C.red : type === "warn" ? C.orange : C.lime;
+      return (
+        <div style={{
+          position: "fixed", bottom: 24, right: 24, zIndex: 9999,
+          background: "rgba(11,14,23,0.96)", backdropFilter: "blur(20px)",
+          border: `1px solid ${col}40`, borderRadius: 12,
+          padding: "12px 20px", color: col, fontWeight: 700, fontSize: 13,
+          boxShadow: `0 8px 32px rgba(0,0,0,.5),0 0 20px ${col}20`,
+          animation: "slideUp .25s ease",
+          display: "flex", alignItems: "center", gap: 10, maxWidth: 360,
+        }}>
+          <span>{msg}</span>
+          <button onClick={onHide} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, marginLeft: "auto", opacity: .6 }}>
+            <Icon n="x" s={14} c={col} />
+          </button>
+        </div>
+      );
+    }
+
+    function Modal({ title, children, onClose, width = 500 }) {
+      useEffect(() => {
+        const handler = (e) => e.key === "Escape" && onClose();
+        document.addEventListener("keydown", handler);
+        return () => document.removeEventListener("keydown", handler);
+      }, []);
+      return (
+        <div style={{
+          position: "fixed", inset: 0, background: "rgba(0,0,0,.85)",
+          backdropFilter: "blur(8px)", zIndex: 500,
+          display: "flex", alignItems: "center", justifyContent: "center",
+          padding: "20px", animation: "fadeIn .2s ease",
+        }} onClick={e => e.target === e.currentTarget && onClose()}>
+          <div style={{
+            width: "100%", maxWidth: width, maxHeight: "90vh", overflowY: "auto",
+            background: "rgba(11,14,23,0.98)", backdropFilter: "blur(20px)",
+            border: `1px solid ${C.border}`, borderRadius: 20,
+            animation: "slideUp .28s cubic-bezier(.34,1.56,.64,1)",
+            boxShadow: "0 24px 64px rgba(0,0,0,.6)",
+          }}>
+            <div style={{
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              padding: "20px 24px 0", marginBottom: 20,
+            }}>
+              <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 22, letterSpacing: 1, color: C.text }}>{title}</div>
+              <button onClick={onClose} style={{ background: C.bg3, border: `1px solid ${C.border}`, borderRadius: 8, width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: C.muted }}>
+                <Icon n="x" s={15} />
+              </button>
+            </div>
+            <div style={{ padding: "0 24px 24px" }}>{children}</div>
+          </div>
+        </div>
+      );
+    }
+
+    function Input({ label, value, onChange, type = "text", placeholder = "", style = {}, required = false }) {
+      return (
+        <div style={{ marginBottom: 14, ...style }}>
+          {label && <label style={{ display: "block", color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 6, textTransform: "uppercase" }}>{label}{required && <span style={{ color: C.red }}> *</span>}</label>}
+          <input
+            type={type} value={value} onChange={e => onChange(e.target.value)}
+            placeholder={placeholder} required={required}
+            style={{
+              width: "100%", padding: "10px 12px", borderRadius: 9,
+              border: `1px solid ${C.borderHi}`, background: C.bg3,
+              color: C.text, fontSize: 13, outline: "none", fontFamily: "inherit",
+              transition: "border-color .15s",
+            }}
+            onFocus={e => e.target.style.borderColor = `rgba(${C.accentRgb},.5)`}
+            onBlur={e => e.target.style.borderColor = C.borderHi}
+          />
+        </div>
+      );
+    }
+
+    function Select({ label, value, onChange, children, style = {} }) {
+      return (
+        <div style={{ marginBottom: 14, ...style }}>
+          {label && <label style={{ display: "block", color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 6, textTransform: "uppercase" }}>{label}</label>}
+          <select value={value} onChange={e => onChange(e.target.value)} style={{
+            width: "100%", padding: "10px 12px", borderRadius: 9,
+            border: `1px solid ${C.borderHi}`, background: C.bg3,
+            color: C.text, fontSize: 13, outline: "none", fontFamily: "inherit",
+          }}>
+            {children}
+          </select>
+        </div>
+      );
+    }
+
+    function Btn({ children, onClick, variant = "lime", size = "md", style = {}, disabled = false, full = false, type = "button" }) {
+      const base = {
+        display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6,
+        borderRadius: 9, fontFamily: "'Oswald',sans-serif", fontWeight: 700, cursor: "pointer",
+        border: "none", outline: "none", WebkitTapHighlightColor: "transparent",
+        opacity: disabled ? .5 : 1, pointerEvents: disabled ? "none" : "auto",
+        width: full ? "100%" : "auto",
+        padding: size === "sm" ? "6px 12px" : size === "lg" ? "13px 24px" : "9px 16px",
+        fontSize: size === "sm" ? 12 : size === "lg" ? 15 : 13,
+      };
+      const variants = {
+        lime: { background: C.g1, color: C.bg, boxShadow: "0 0 16px rgba(200,241,53,.2)" },
+        ghost: { background: "transparent", color: C.muted, border: `1px solid ${C.border}` },
+        danger: { background: "rgba(255,69,96,.08)", color: C.red, border: "1px solid rgba(255,69,96,.2)" },
+        blue: { background: "rgba(59,130,246,.12)", color: C.blue, border: "1px solid rgba(59,130,246,.25)" },
+        orange: { background: "rgba(255,124,64,.1)", color: C.orange, border: "1px solid rgba(255,124,64,.25)" },
+      };
+      return (
+        <button type={type} onClick={onClick} disabled={disabled}
+          style={{ ...base, ...variants[variant] || variants.ghost, ...style }}>
+          {children}
+        </button>
+      );
+    }
+
+    // ── Particles BG ──────────────────────────────────────────────────
+    function ParticlesBg() {
+      const ref = useRef(null);
+      useEffect(() => {
+        const c = ref.current; if (!c) return;
+        const ctx = c.getContext("2d");
+        const resize = () => { c.width = c.offsetWidth; c.height = c.offsetHeight; };
+        resize();
+        const pts = Array.from({ length: 25 }, () => ({
+          x: Math.random() * c.width, y: Math.random() * c.height,
+          r: 1 + Math.random() * 1.5, vx: (Math.random() - .5) * .25, vy: (Math.random() - .5) * .25,
+          o: .05 + Math.random() * .15,
+        }));
+        let raf;
+        const draw = () => {
+          ctx.clearRect(0, 0, c.width, c.height);
+          pts.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0) p.x = c.width; if (p.x > c.width) p.x = 0;
+            if (p.y < 0) p.y = c.height; if (p.y > c.height) p.y = 0;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(200,241,53,${p.o})`; ctx.fill();
+          });
+          raf = requestAnimationFrame(draw);
+        };
+        raf = requestAnimationFrame(draw);
+        window.addEventListener("resize", resize);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+      }, []);
+      return <canvas ref={ref} style={{ position: "fixed", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 0, opacity: .7 }} />;
+    }
+
+    // ── Mini Chart (SVG Sparkline) ─────────────────────────────────────
+    function Sparkline({ data, color = C.lime, height = 40, width = 120 }) {
+      if (!data || data.length < 2) return null;
+      const mx = Math.max(...data), mn = Math.min(...data), range = mx - mn || 1;
+      const pts = data.map((v, i) => `${i * (width / (data.length - 1))},${height - (v - mn) / range * (height - 4) - 2}`).join(" ");
+      const area = `M${pts} L${width},${height} L0,${height} Z`;
+      return (
+        <svg viewBox={`0 0 ${width} ${height}`} style={{ width: "100%", height, pointerEvents: "none", display: "block" }}>
+          <defs>
+            <linearGradient id={`sg_${color.replace("#", "")}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={color} stopOpacity=".3" />
+              <stop offset="100%" stopColor={color} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={area} fill={`url(#sg_${color.replace("#", "")})`} />
+          <polyline points={pts} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          {data.map((v, i) => {
+            const cx = i * (width / (data.length - 1));
+            const cy = height - (v - mn) / range * (height - 4) - 2;
+            return i === data.length - 1 ? <circle key={i} cx={cx} cy={cy} r="3.5" fill={color} stroke={C.bg1} strokeWidth="2" /> : null;
+          })}
+        </svg>
+      );
+    }
+
+    function BarChart({ data, labels, color = C.lime, height = 60 }) {
+      const mx = Math.max(...data, 1);
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "flex-end", gap: 5, height }}>
+            {data.map((v, i) => (
+              <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+                <div style={{
+                  width: "100%", height: `${(v / mx) * 100}%`, minHeight: 4,
+                  background: color, borderRadius: "3px 3px 0 0",
+                  transition: "height .5s ease", opacity: .85,
+                }} />
+              </div>
+            ))}
+          </div>
+          {labels && <div style={{ display: "flex", gap: 5, marginTop: 5 }}>
+            {labels.map((l, i) => <span key={i} style={{ flex: 1, textAlign: "center", color: C.dim, fontSize: 9, fontWeight: 600 }}>{l}</span>)}
+          </div>}
+        </div>
+      );
+    }
+
+    function DonutChart({ segments, size = 80 }) {
+      const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+      let offset = 0;
+      const r = 30, ci = 2 * Math.PI * r;
+      return (
+        <svg width={size} height={size} viewBox="0 0 80 80" style={{ flexShrink: 0, pointerEvents: "none" }}>
+          {segments.map((seg, i) => {
+            const pct = seg.value / total;
+            const dash = pct * ci;
+            const gap = ci - dash;
+            const el = (
+              <circle key={i} cx="40" cy="40" r={r} fill="none"
+                stroke={seg.color} strokeWidth="10"
+                strokeDasharray={`${dash} ${gap}`}
+                strokeDashoffset={-offset * ci}
+                strokeLinecap="round"
+                style={{ transform: "rotate(-90deg)", transformOrigin: "50% 50%", transition: "stroke-dasharray .6s ease" }}
+              />
+            );
+            offset += pct;
+            return el;
+          })}
+          <circle cx="40" cy="40" r="22" fill={C.bg2} />
+        </svg>
+      );
+    }
+
+    // ── Dashboard Section ──────────────────────────────────────────────
+    function Dashboard({ students, workouts, onNavigate, onShowToast }) {
+      const [rtTick, setRtTick] = useState(0);
+      const [onlineCount, setOnlineCount] = useState(3);
+
+      useEffect(() => {
+        const iv = setInterval(() => {
+          setRtTick(t => t + 1);
+          setOnlineCount(Math.floor(2 + Math.random() * 5));
+        }, 4000);
+        return () => clearInterval(iv);
+      }, []);
+
+      const active = students.filter(s => statusOf(s) === "active").length;
+      const alert = students.filter(s => statusOf(s) === "alert").length;
+      const inactive = students.filter(s => s.status === "inactive").length;
+      const overdue = students.filter(s => s.payStatus === "overdue").length;
+      const totalCoins = students.reduce((s, x) => s + x.coins, 0);
+      const totalSess = students.reduce((s, x) => s + x.sessions, 0);
+      const retention = Math.round(active / students.length * 100);
+
+      const weekFreq = [12, 18, 14, 22, 16, 19, 8];
+      const weekLabels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+      const monthRevenue = [4200, 4800, 5100, 4900, 5400, 5800, 6200, 5900, 6400, 6800, 6200, 7100];
+      const monthLabels = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+
+      const atRisk = students.filter(s => daysSince(s.lastVisit) >= 5 && s.status !== "inactive");
+
+      const statCards = [
+        { label: "Alunos Ativos", val: active, sub: `+${Math.floor(active * .1)} este mês`, col: C.lime, icon: "users", accent: "cl" },
+        { label: "Alertas Evasão", val: alert, sub: `${atRisk.length} sem treinar ≥5d`, col: C.orange, icon: "alert", accent: "co" },
+        { label: "Inativos", val: inactive, sub: `${Math.round(inactive / students.length * 100)}% da base`, col: C.red, icon: "logout", accent: "co" },
+        { label: "Inadimplentes", val: overdue, sub: `R$${(overdue * 89.90).toFixed(0)} a recuperar`, col: C.red, icon: "dollar", accent: "co" },
+        { label: "Retenção", val: `${retention}%`, sub: "últimos 30 dias", col: C.green, icon: "trending", accent: "cg" },
+        { label: "VortexCoins Total", val: totalCoins, sub: `${students.length} alunos`, col: C.gold, icon: "zap", accent: "cb" },
+        { label: "Treinos Totais", val: totalSess, sub: "histórico acumulado", col: C.blue, icon: "dumbbell", accent: "cb" },
+        { label: "Online Agora", val: onlineCount, sub: "ativos no app ✦ tempo real", col: C.cyan, icon: "eye", accent: "cp" },
+      ];
+
+      return (
+        <div>
+          {/* Hero gradient */}
+          <div style={{
+            background: `linear-gradient(135deg, rgba(200,241,53,0.06) 0%, transparent 60%)`,
+            borderRadius: 16, padding: "16px", marginBottom: 16,
+            border: `1px solid rgba(200,241,53,0.1)`,
+            display: "flex", flexDirection: "column", gap: 12,
+          }}>
+            <div>
+              <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 28, letterSpacing: 2, color: C.lime }}>Bom dia, Coach Ana! 💪</div>
+              <div style={{ color: C.muted, fontSize: 13, marginTop: 4 }}>{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}</div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 8 }}>
+              {[
+                [active, "Ativos", C.green],
+                [alert, "Alertas", C.orange],
+                [overdue, "Inadimp.", C.red],
+                [retention + "%", "Retenção", C.lime],
+              ].map(([v, l, col]) => (
+                <div key={l} style={{ textAlign: "center", background: "rgba(0,0,0,.25)", borderRadius: 10, padding: "10px 4px" }}>
+                  <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 22, color: col, lineHeight: 1 }}>{v}</div>
+                  <div style={{ color: C.muted, fontSize: 10, marginTop: 2 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Stat Cards */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
+            {statCards.map(card => (
+              <GlassCard key={card.label} style={{ padding: "16px", position: "relative", overflow: "hidden" }}>
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 3, background: card.col, borderRadius: "0 0 16px 16px", opacity: .7 }} />
+                <div style={{ width: 36, height: 36, borderRadius: 9, background: `${card.col}18`, border: `1px solid ${card.col}30`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 10 }}>
+                  <Icon n={card.icon} s={17} c={card.col} />
+                </div>
+                <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 28, letterSpacing: 1, color: C.text, marginBottom: 2 }}>{card.val}</div>
+                <div style={{ color: C.muted, fontSize: 11, fontWeight: 600, marginBottom: 4 }}>{card.label}</div>
+                <div style={{ fontSize: 10, color: card.col, fontWeight: 700 }}>{card.sub}</div>
+              </GlassCard>
+            ))}
+          </div>
+
+          {/* Charts Row */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 12, marginBottom: 16 }}>
+            <GlassCard style={{ padding: 18 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                <span style={{ fontWeight: 800, fontSize: 14 }}>Frequência Semanal</span>
+                <span style={{ color: C.muted, fontSize: 11 }}>Esta semana</span>
+              </div>
+              <BarChart data={weekFreq} labels={weekLabels} color={C.lime} height={60} />
+            </GlassCard>
+            <GlassCard style={{ padding: 18 }}>
+              <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 14 }}>Status dos Alunos</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                <DonutChart segments={[
+                  { value: active, color: C.green },
+                  { value: alert, color: C.orange },
+                  { value: inactive, color: C.dim },
+                ]} size={80} />
+                <div style={{ flex: 1 }}>
+                  {[["Ativos", active, C.green], ["Alertas", alert, C.orange], ["Inativos", inactive, C.dim]].map(([l, v, col]) => (
+                    <div key={l} style={{ marginBottom: 8 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 4 }}>
+                        <span style={{ color: col, fontWeight: 700 }}>{l}</span>
+                        <span style={{ color: C.muted }}>{v} ({students.length ? Math.round(v / students.length * 100) : 0}%)</span>
+                      </div>
+                      <ProgressBar pct={students.length ? v / students.length * 100 : 0} color={col} height={4} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </GlassCard>
+            <GlassCard style={{ padding: 18 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                <span style={{ fontWeight: 800, fontSize: 14 }}>Receita Mensal</span>
+                <span style={{ color: C.lime, fontSize: 11, fontWeight: 700 }}>+{Math.round((monthRevenue[11] - monthRevenue[0]) / monthRevenue[0] * 100)}% YTD</span>
+              </div>
+              <div style={{ marginBottom: 8 }}>
+                <span style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 28, color: C.lime }}>R${monthRevenue[11].toLocaleString("pt-BR")}</span>
+                <span style={{ color: C.muted, fontSize: 12, marginLeft: 6 }}>este mês</span>
+              </div>
+              <Sparkline data={monthRevenue} color={C.lime} height={44} width={200} />
+              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                {["J", "M", "M", "J", "S", "N"].map((l, i) => <span key={i} style={{ fontSize: 9, color: C.dim }}>{l}</span>)}
+              </div>
+            </GlassCard>
+          </div>
+
+          {/* At Risk + Finance: stacked */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, marginBottom: 16 }}>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                <span style={{ fontWeight: 800, fontSize: 14 }}>⚠ Alunos em Risco de Evasão</span>
+                <Btn variant="ghost" size="sm" onClick={() => onNavigate("students")}>Ver todos →</Btn>
+              </div>
+              {atRisk.length === 0
+                ? <GlassCard style={{ padding: "16px 18px", display: "flex", alignItems: "center", gap: 10 }}>
+                  <span style={{ fontSize: 18 }}>✅</span>
+                  <span style={{ color: C.green, fontWeight: 700, fontSize: 13 }}>Nenhum aluno em risco!</span>
+                </GlassCard>
+                : atRisk.map(s => {
+                  const d = daysSince(s.lastVisit);
+                  return (
+                    <div key={s.id} style={{
+                      background: "rgba(255,69,96,.06)", border: "1px solid rgba(255,69,96,.2)",
+                      borderRadius: 12, padding: "12px 15px", marginBottom: 8,
+                      display: "flex", alignItems: "center", gap: 11,
+                    }}>
+                      <Avatar name={s.name} col={s.col} size={36} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: 13 }}>{s.name} — <span style={{ color: C.red }}>sem treinar há {d} dias!</span></div>
+                        <div style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>{s.plan} · {s.sessions} sessões</div>
+                      </div>
+                      <Btn size="sm" variant="danger" onClick={() => {
+                        const msg = NOTIF_TEMPLATES.alert?.(s.name.split(" ")[0]);
+                        writeLS("vortex_notifs", [{
+                          id: Date.now(), stuName: s.name, stuId: s.id, type: "alert",
+                          typeLabel: "⚠️ Falta/Evasão", msg, ts: Date.now(), read: false,
+                        }, ...(readLS("vortex_notifs", []) || [])].slice(0, 100));
+                        onShowToast(`📱 Alerta enviado para ${s.name}!`);
+                      }}>
+                        📱 Notificar
+                      </Btn>
+                    </div>
+                  );
+                })
+              }
+            </div>
+
+            <div>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                <span style={{ fontWeight: 800, fontSize: 14 }}>💰 Financeiro — Alerta</span>
+                <Btn variant="ghost" size="sm" onClick={() => onNavigate("finance")}>Ver todos →</Btn>
+              </div>
+              {students.filter(s => s.payStatus !== "paid").map(s => (
+                <div key={s.id} style={{
+                  background: "rgba(245,183,49,.05)", border: `1px solid ${payColor(s.payStatus)}33`,
+                  borderRadius: 12, padding: "12px 14px", marginBottom: 8,
+                  display: "flex", alignItems: "center", gap: 11,
+                }}>
+                  <Avatar name={s.name} col={s.col} size={34} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 700, fontSize: 13 }}>{s.name}</div>
+                    <div style={{ color: C.muted, fontSize: 11 }}>{s.plan} · Vence {fmtDate(s.payDue)}</div>
+                  </div>
+                  <PayBadge status={s.payStatus} />
+                </div>
+              ))}
+              {students.filter(s => s.payStatus !== "paid").length === 0 && (
+                <GlassCard style={{ padding: "16px 18px", display: "flex", alignItems: "center", gap: 10 }}>
+                  <span style={{ fontSize: 18 }}>✅</span>
+                  <span style={{ color: C.green, fontWeight: 700, fontSize: 13 }}>Todas mensalidades em dia!</span>
+                </GlassCard>
+              )}
+            </div>
+          </div>
+
+          {/* SOS Alerts preview */}
+          <SosAlertsDash />
+        </div>
+      );
+    }
+
+    function SosAlertsDash() {
+      const [alerts, setAlerts] = useState([]);
+      useEffect(() => {
+        const load = () => setAlerts(readLS("vortex_help_alerts", []).slice(0, 3));
+        load();
+        const iv = setInterval(load, 4000);
+        return () => clearInterval(iv);
+      }, []);
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+            <span style={{ fontWeight: 800, fontSize: 14 }}>🆘 Alertas SOS Recentes</span>
+          </div>
+          {alerts.length === 0
+            ? <GlassCard style={{ padding: "14px 18px", display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ fontSize: 18 }}>✅</span>
+              <span style={{ color: C.green, fontWeight: 700, fontSize: 13 }}>Nenhum alerta SOS pendente</span>
+            </GlassCard>
+            : alerts.map((a, i) => (
+              <div key={a.id || i} style={{
+                background: a.read ? "rgba(12,15,23,.6)" : "rgba(255,124,64,.08)",
+                border: `1px solid ${a.read ? C.border : "rgba(255,124,64,.35)"}`,
+                borderRadius: 13, padding: "13px 16px", marginBottom: 8,
+                display: "flex", alignItems: "flex-start", gap: 12,
+                boxShadow: a.read ? "none" : "0 0 16px rgba(255,124,64,.1)",
+              }}>
+                <div style={{
+                  width: 10, height: 10, borderRadius: "50%", background: a.read ? C.dim : C.orange, flexShrink: 0, marginTop: 4,
+                  animation: a.read ? "none" : "pulse 1.4s infinite"
+                }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                    <span style={{ fontWeight: 800, fontSize: 13 }}>{a.student}</span>
+                    <span style={{
+                      background: "rgba(255,124,64,.15)", color: C.orange, border: "1px solid rgba(255,124,64,.3)",
+                      borderRadius: 999, padding: "2px 8px", fontSize: 10, fontWeight: 700
+                    }}>🆘 PRECISA DE AJUDA</span>
+                    <span style={{ color: C.muted, fontSize: 11, marginLeft: "auto" }}>{fmtAgo(a.ts)}</span>
+                  </div>
+                  <div style={{ color: C.muted, fontSize: 12, marginTop: 3 }}>
+                    🏋️ {a.exercise}{a.message ? ` · "${a.message.slice(0, 60)}${a.message.length > 60 ? "…" : ""}"` : ""}
+                  </div>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      );
+    }
+
+    // ── Students Section ───────────────────────────────────────────────
+    function Students({ students, setStudents, workouts, onShowToast }) {
+      const [filter, setFilter] = useState("all");
+      const [search, setSearch] = useState("");
+      const [modal, setModal] = useState(null);
+      const [editStudent, setEditStudent] = useState(null);
+
+      const filtered = useMemo(() => {
+        return students.filter(s => {
+          const st = statusOf(s);
+          if (filter === "active" && st !== "active") return false;
+          if (filter === "alert" && st !== "alert") return false;
+          if (filter === "inactive" && st !== "inactive") return false;
+          if (filter === "overdue" && s.payStatus !== "overdue") return false;
+          if (search && !s.name.toLowerCase().includes(search.toLowerCase()) && !s.plan.toLowerCase().includes(search.toLowerCase())) return false;
+          return true;
+        });
+      }, [students, filter, search]);
+
+      const openNotify = (s) => setModal({ type: "notify", student: s });
+      const openEdit = (s) => { setEditStudent({ ...s }); setModal({ type: "edit", student: s }); };
+
+      const saveEdit = () => {
+        setStudents(prev => prev.map(s => s.id === editStudent.id ? editStudent : s));
+        writeLS("vortex_students", students.map(s => s.id === editStudent.id ? editStudent : s));
+        setModal(null);
+        onShowToast("✅ Aluno atualizado com sucesso!");
+      };
+
+      const addStudent = (data) => {
+        const ns = {
+          ...data, id: Date.now(), coins: 0, streak: 0, sessions: 0, status: "active",
+          lastVisit: new Date(), payStatus: "pending"
+        };
+        const updated = [...students, ns];
+        setStudents(updated);
+        writeLS("vortex_students", updated);
+        setModal(null);
+        onShowToast("✅ Aluno cadastrado com sucesso!");
+      };
+
+      const filterBtns = [
+        { id: "all", label: "Todos" },
+        { id: "active", label: "Ativos" },
+        { id: "alert", label: "⚠ Alertas" },
+        { id: "inactive", label: "Inativos" },
+        { id: "overdue", label: "Inadimp." },
+      ];
+
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1 }}>
+              Meus Alunos <span style={{ color: C.muted, fontSize: 16, fontFamily: "'Oswald',sans-serif", fontWeight: 400 }}>({filtered.length}/{students.length})</span>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <div style={{ position: "relative" }}>
+                <div style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
+                  <Icon n="search" s={14} c={C.muted} />
+                </div>
+                <input
+                  value={search} onChange={e => setSearch(e.target.value)}
+                  placeholder="Buscar aluno..."
+                  style={{ padding: "8px 12px 8px 32px", borderRadius: 9, border: `1px solid ${C.border}`, background: C.bg2, color: C.text, fontSize: 13, outline: "none", width: 200 }}
+                />
+              </div>
+              <Btn variant="lime" onClick={() => setModal({ type: "new" })}>
+                <Icon n="plus" s={14} c={C.bg} /> Novo Aluno
+              </Btn>
+            </div>
+          </div>
+
+          {/* Filter Tabs */}
+          <div style={{ display: "flex", gap: 6, marginBottom: 16, flexWrap: "wrap" }}>
+            {filterBtns.map(f => (
+              <Btn key={f.id} size="sm" variant={filter === f.id ? "lime" : "ghost"} onClick={() => setFilter(f.id)}>
+                {f.label}
+              </Btn>
+            ))}
+          </div>
+
+          {filtered.length === 0
+            ? <div style={{ textAlign: "center", padding: "40px", color: C.muted, background: C.bg1, borderRadius: 16, border: `2px dashed ${C.border}` }}>
+              <div style={{ fontSize: 36, marginBottom: 10 }}>🔍</div>
+              <div>Nenhum aluno encontrado</div>
+            </div>
+            : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 12 }}>
+              {filtered.map(s => (
+                <StudentCard key={s.id} student={s} onNotify={openNotify} onEdit={openEdit} />
+              ))}
+            </div>
+          }
+
+          {/* Modals */}
+          {modal?.type === "notify" && (
+            <NotifyModal student={modal.student} onClose={() => setModal(null)} onShowToast={onShowToast} />
+          )}
+          {modal?.type === "edit" && editStudent && (
+            <Modal title={`Editar — ${editStudent.name}`} onClose={() => setModal(null)}>
+              <StudentForm data={editStudent} setData={setEditStudent} onSave={saveEdit} onCancel={() => setModal(null)} />
+            </Modal>
+          )}
+          {modal?.type === "new" && (
+            <NewStudentModal onClose={() => setModal(null)} onSave={addStudent} />
+          )}
+        </div>
+      );
+    }
+
+    function StudentCard({ student: s, onNotify, onEdit }) {
+      const st = statusOf(s);
+      const d = daysSince(s.lastVisit);
+      const wkPct = Math.min((s.sessions % 20) / 20, 1);
+
+      return (
+        <GlassCard style={{
+          padding: 15,
+          border: `1px solid ${st === "alert" ? "rgba(255,124,64,.35)" : st === "inactive" ? "rgba(255,69,96,.25)" : C.border}`,
+          background: st === "alert" ? "rgba(255,124,64,.04)" : st === "inactive" ? "rgba(255,69,96,.04)" : undefined,
+        }}>
+          {/* Header */}
+          <div style={{ display: "flex", alignItems: "center", gap: 11, marginBottom: 12 }}>
+            <Avatar name={s.name} col={s.col} size={42} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: 14, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</div>
+              <div style={{ color: C.muted, fontSize: 12, marginTop: 2 }}>{s.plan} · {s.goal}</div>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+              <StatusBadge status={st} />
+              <PayBadge status={s.payStatus} />
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div style={{ display: "flex", gap: 7, marginBottom: 11 }}>
+            {[
+              [s.streak + "🔥", "STREAK", C.lime],
+              [s.sessions, "TREINOS", C.blue],
+              ["⚡" + s.coins, "COINS", C.gold],
+              [s.weight + "kg", "PESO", C.text],
+            ].map(([v, l, col]) => (
+              <div key={l} style={{ flex: 1, background: C.bg3, borderRadius: 8, padding: "7px 5px", textAlign: "center" }}>
+                <div style={{ fontWeight: 800, fontSize: 13, color: col }}>{v}</div>
+                <div style={{ color: C.dim, fontSize: 10, marginTop: 2, fontWeight: 600 }}>{l}</div>
+              </div>
+            ))}
+          </div>
+
+          {/* Progress */}
+          <div style={{ marginBottom: 11 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: C.muted, marginBottom: 4 }}>
+              <span>Ciclo atual</span>
+              <span>{Math.round(wkPct * 100)}%</span>
+            </div>
+            <ProgressBar pct={wkPct * 100} color={s.col} />
+          </div>
+
+          {/* Last visit */}
+          <div style={{ fontSize: 11, color: d > 7 ? C.red : d > 3 ? C.orange : C.muted, marginBottom: 12 }}>
+            {d === 0 ? "✓ Treinou hoje" : `⏱ Último treino: ${d} dias atrás`}
+          </div>
+
+          {/* Actions */}
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <Btn size="sm" variant="lime" style={{ flex: 1 }} onClick={() => { }}>
+              🏋️ Treino
+            </Btn>
+            <Btn size="sm" variant="ghost" style={{ flex: 1 }} onClick={() => { }}>
+              🥗 Dieta
+            </Btn>
+            <Btn size="sm" variant="ghost" style={{ flex: 1 }} onClick={() => { }}>
+              📏 Ficha
+            </Btn>
+            <Btn size="sm" variant="blue" onClick={() => onNotify(s)}>
+              <Icon n="bell" s={13} c={C.blue} />
+            </Btn>
+            <Btn size="sm" variant="ghost" onClick={() => onEdit(s)}>
+              <Icon n="edit" s={13} c={C.muted} />
+            </Btn>
+          </div>
+        </GlassCard>
+      );
+    }
+
+    function StudentForm({ data, setData, onSave, onCancel }) {
+      return (
+        <div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+            <Input label="Nome completo" value={data.name || ""} onChange={v => setData(p => ({ ...p, name: v }))} style={{ marginRight: 8 }} required />
+            <Input label="E-mail" value={data.email || ""} onChange={v => setData(p => ({ ...p, email: v }))} type="email" />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+            <Input label="Telefone" value={data.phone || ""} onChange={v => setData(p => ({ ...p, phone: v }))} style={{ marginRight: 8 }} />
+            <Input label="Data de nascimento" value={data.dob || ""} onChange={v => setData(p => ({ ...p, dob: v }))} type="date" />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+            <Select label="Plano de treino" value={data.plan || "Hipertrofia"} onChange={v => setData(p => ({ ...p, plan: v }))} style={{ marginRight: 8 }}>
+              {["Hipertrofia", "Emagrecimento", "Força", "Condicionamento", "Definição", "Reabilitação"].map(x => <option key={x} value={x}>{x}</option>)}
+            </Select>
+            <Select label="Status de pagamento" value={data.payStatus || "pending"} onChange={v => setData(p => ({ ...p, payStatus: v }))}>
+              <option value="paid">✓ Pago</option>
+              <option value="pending">⏳ Pendente</option>
+              <option value="overdue">✕ Vencido</option>
+            </Select>
+          </div>
+          <Input label="Objetivo" value={data.goal || ""} onChange={v => setData(p => ({ ...p, goal: v }))} placeholder="Ex: Ganho de massa muscular" />
+          <div style={{ display: "flex", gap: 9, marginTop: 6 }}>
+            <Btn variant="ghost" onClick={onCancel} full>Cancelar</Btn>
+            <Btn variant="lime" onClick={onSave} full>
+              <Icon n="check" s={14} c={C.bg} /> Salvar
+            </Btn>
+          </div>
+        </div>
+      );
+    }
+
+    function NewStudentModal({ onClose, onSave }) {
+      const [data, setData] = useState({ name: "", email: "", phone: "", dob: "", plan: "Hipertrofia", goal: "", payStatus: "pending", weight: 0, gym: "g1", col: "#c8f135" });
+      return (
+        <Modal title="Cadastrar Novo Aluno" onClose={onClose} width={560}>
+          <StudentForm data={data} setData={setData}
+            onSave={() => { if (!data.name) { return; } onSave(data); }}
+            onCancel={onClose} />
+        </Modal>
+      );
+    }
+
+    // ── Notify Modal ───────────────────────────────────────────────────
+    function NotifyModal({ student, onClose, onShowToast }) {
+      const [type, setType] = useState(null);
+      const [msg, setMsg] = useState("");
+      const [sending, setSending] = useState(false);
+
+      const applyTemplate = (t) => {
+        setType(t);
+        if (NOTIF_TEMPLATES[t]) setMsg(NOTIF_TEMPLATES[t](student.name.split(" ")[0]));
+      };
+
+      const send = () => {
+        if (!msg.trim()) { onShowToast("⚠ Escreva uma mensagem!", "warn"); return; }
+        setSending(true);
+        setTimeout(() => {
+          const notifs = readLS("vortex_notifs", []);
+          const label = NOTIF_TYPES.find(x => x.id === type) || NOTIF_TYPES[0];
+          writeLS("vortex_notifs", [{
+            id: Date.now(), stuName: student.name, stuId: student.id,
+            type: type || "msg", typeLabel: (label.icon + " " + label.label), msg, ts: Date.now(), read: false,
+          }, ...notifs].slice(0, 100));
+          writeLS("vortex_notifs_ts", Date.now().toString());
+          onClose();
+          onShowToast(`📱 Notificação enviada para ${student.name}!`);
+        }, 700);
+      };
+
+      return (
+        <Modal title={`Notificar — ${student.name}`} onClose={onClose} width={480}>
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 8, textTransform: "uppercase" }}>Tipo de Notificação</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
+              {NOTIF_TYPES.map(t => (
+                <div key={t.id} onClick={() => applyTemplate(t.id)} style={{
+                  padding: "9px 10px", borderRadius: 9, cursor: "pointer",
+                  display: "flex", alignItems: "center", gap: 7,
+                  fontSize: 12, fontWeight: 600, transition: "all .15s",
+                  background: type === t.id ? "rgba(200,241,53,.08)" : C.bg3,
+                  border: `1px solid ${type === t.id ? "rgba(200,241,53,.35)" : C.border}`,
+                  color: type === t.id ? C.lime : C.muted,
+                }}>
+                  <span style={{ fontSize: 16 }}>{t.icon}</span>{t.label}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 6, textTransform: "uppercase" }}>Mensagem</div>
+            <textarea value={msg} onChange={e => setMsg(e.target.value)} rows={4}
+              placeholder={`Escreva para ${student.name}...`}
+              style={{
+                width: "100%", background: C.bg3, border: `1px solid ${C.borderHi}`, borderRadius: 9,
+                padding: "10px 12px", color: C.text, fontSize: 13, outline: "none", resize: "none",
+                fontFamily: "inherit", lineHeight: 1.6, boxSizing: "border-box"
+              }} />
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <Btn variant="ghost" onClick={onClose} full>Cancelar</Btn>
+            <Btn variant="lime" onClick={send} disabled={sending} full>
+              <Icon n="send" s={14} c={C.bg} />
+              {sending ? "Enviando..." : "Enviar Notificação"}
+            </Btn>
+          </div>
+          <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(37,211,102,.06)", border: "1px solid rgba(37,211,102,.2)", borderRadius: 9, display: "flex", alignItems: "center", gap: 8 }}>
+            <Icon n="whatsapp" s={16} c="#25d166" />
+            <span style={{ color: "#25d166", fontSize: 12, fontWeight: 600 }}>WhatsApp placeholder — integração via API Business ativo</span>
+          </div>
+        </Modal>
+      );
+    }
+
+    // ── Workouts Section ───────────────────────────────────────────────
+    function Workouts({ students, workouts, setWorkouts, onShowToast }) {
+      const [stuFilter, setStuFilter] = useState("");
+      const [modal, setModal] = useState(null);
+      const [editWk, setEditWk] = useState(null);
+
+      const filtered = stuFilter ? workouts.filter(w => w.stuId === parseInt(stuFilter)) : workouts;
+      const byStudent = {};
+      filtered.forEach(w => {
+        if (!byStudent[w.stuId]) byStudent[w.stuId] = [];
+        byStudent[w.stuId].push(w);
+      });
+
+      const deleteWk = (id) => {
+        const updated = workouts.filter(x => x.id !== id);
+        setWorkouts(updated);
+        writeLS("vortex_wk", updated.map(w => ({
+          id: w.id, stu: students.find(s => s.id === w.stuId)?.name || "", name: w.name,
+          exs: w.exs, dur: w.dur, updAt: w.updAt || Date.now(),
+        })));
+        onShowToast("🗑 Treino removido");
+      };
+
+      const dupWk = (w) => {
+        const nw = { ...w, id: Date.now(), name: w.name + " (cópia)", updAt: Date.now() };
+        const updated = [...workouts, nw];
+        setWorkouts(updated);
+        onShowToast("📋 Treino duplicado!");
+      };
+
+      const saveWk = (data) => {
+        let updated;
+        if (data.id && workouts.find(x => x.id === data.id)) {
+          updated = workouts.map(w => w.id === data.id ? { ...data, updAt: Date.now() } : w);
+        } else {
+          updated = [...workouts, { ...data, id: Date.now(), updAt: Date.now() }];
+        }
+        setWorkouts(updated);
+        writeLS("vortex_wk", updated.map(w => ({
+          id: w.id, stu: students.find(s => s.id === w.stuId)?.name || "", name: w.name,
+          exs: w.exs, dur: w.dur, updAt: w.updAt,
+        })));
+        setModal(null);
+        onShowToast("✅ Treino salvo!");
+      };
+
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1 }}>🏋️ Treinos</div>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <select value={stuFilter} onChange={e => setStuFilter(e.target.value)}
+                style={{ padding: "8px 12px", borderRadius: 9, border: `1px solid ${C.border}`, background: C.bg2, color: C.text, fontSize: 13, outline: "none" }}>
+                <option value="">Todos os alunos</option>
+                {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <Btn variant="lime" onClick={() => setModal({ type: "new" })}>
+                <Icon n="plus" s={14} c={C.bg} /> Novo Treino
+              </Btn>
+            </div>
+          </div>
+
+          {Object.keys(byStudent).length === 0
+            ? <div style={{ textAlign: "center", padding: "40px", background: C.bg1, borderRadius: 16, border: `2px dashed ${C.border}` }}>
+              <div style={{ fontSize: 40, marginBottom: 12 }}>🏋️</div>
+              <div style={{ color: C.muted, marginBottom: 14 }}>Nenhum treino criado ainda</div>
+              <Btn variant="lime" onClick={() => setModal({ type: "new" })}>+ Criar Primeiro Treino</Btn>
+            </div>
+            : Object.entries(byStudent).map(([stuId, wks]) => {
+              const stu = students.find(s => s.id === parseInt(stuId));
+              return (
+                <div key={stuId} style={{ marginBottom: 24 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+                    {stu && <Avatar name={stu.name} col={stu.col} size={28} />}
+                    <span style={{ fontWeight: 800, fontSize: 15 }}>{stu?.name || "Aluno"}</span>
+                    <span style={{
+                      background: C.limeD, color: C.lime, border: `1px solid rgba(200,241,53,.25)`,
+                      borderRadius: 999, padding: "2px 9px", fontSize: 11, fontWeight: 700
+                    }}>
+                      {wks.length} treino{wks.length !== 1 ? "s" : ""}
+                    </span>
+                    <Btn size="sm" variant="ghost" style={{ marginLeft: "auto" }} onClick={() => setModal({ type: "new", stuId: parseInt(stuId) })}>
+                      + Novo
+                    </Btn>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 11 }}>
+                    {wks.map(w => (
+                      <WorkoutCard key={w.id} workout={w} onEdit={() => { setEditWk({ ...w, exs: [...w.exs.map(e => ({ ...e }))] }); setModal({ type: "edit" }); }} onDup={() => dupWk(w)} onDelete={() => deleteWk(w.id)} />
+                    ))}
+                  </div>
+                </div>
+              );
+            })
+          }
+
+          {(modal?.type === "new" || modal?.type === "edit") && (
+            <WorkoutModal
+              workout={modal.type === "edit" ? editWk : { stuId: modal.stuId || null, name: "", exs: [], dur: 55 }}
+              students={students}
+              onClose={() => setModal(null)}
+              onSave={saveWk}
+            />
+          )}
+        </div>
+      );
+    }
+
+    function WorkoutCard({ workout: w, onEdit, onDup, onDelete }) {
+      const exNames = w.exs.map(e => typeof e === "string" ? e : e.name);
+      const ts = w.updAt ? new Date(w.updAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "—";
+      return (
+        <GlassCard style={{ padding: 16 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: 13, marginBottom: 2 }}>{w.name}</div>
+              <div style={{ color: C.muted, fontSize: 11 }}>⏱ {w.dur}min · 📲 {ts}</div>
+            </div>
+            <span style={{
+              background: C.limeD, color: C.lime, border: `1px solid rgba(200,241,53,.25)`,
+              borderRadius: 999, padding: "2px 8px", fontSize: 10, fontWeight: 700
+            }}>{exNames.length} ex.</span>
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 12 }}>
+            {exNames.slice(0, 3).map((e, i) => (
+              <span key={i} style={{ background: C.bg3, border: `1px solid ${C.border}`, borderRadius: 5, padding: "2px 7px", fontSize: 10, color: C.muted }}>{e}</span>
+            ))}
+            {exNames.length > 3 && <span style={{ background: C.bg3, border: `1px solid ${C.border}`, borderRadius: 5, padding: "2px 6px", fontSize: 10, color: C.dim }}>+{exNames.length - 3}</span>}
+          </div>
+          <div style={{ display: "flex", gap: 6 }}>
+            <Btn size="sm" variant="lime" onClick={onEdit} style={{ flex: 1 }}>✏️ Editar</Btn>
+            <Btn size="sm" variant="ghost" onClick={onDup}><Icon n="copy" s={13} c={C.muted} /></Btn>
+            <Btn size="sm" variant="danger" onClick={onDelete}><Icon n="trash" s={13} c={C.red} /></Btn>
+          </div>
+        </GlassCard>
+      );
+    }
+
+    function WorkoutModal({ workout, students, onClose, onSave }) {
+      const [data, setData] = useState(workout || { name: "", stuId: null, exs: [], dur: 55 });
+      const [exSearch, setExSearch] = useState("");
+      const [showExPicker, setShowExPicker] = useState(false);
+
+      const addEx = (name) => {
+        setData(d => ({ ...d, exs: [...d.exs, { name, sets: 4, reps: 12, kg: 0, rest: 60, muscle: "" }] }));
+        setExSearch(""); setShowExPicker(false);
+      };
+      const removeEx = (i) => setData(d => ({ ...d, exs: d.exs.filter((_, j) => j !== i) }));
+      const updateEx = (i, field, val) => setData(d => {
+        const exs = [...d.exs]; exs[i] = { ...exs[i], [field]: val }; return { ...d, exs };
+      });
+
+      const filteredEx = EXERCISES_DB.filter(e => e.toLowerCase().includes(exSearch.toLowerCase())).slice(0, 12);
+
+      return (
+        <Modal title={data.id ? "Editar Treino" : "Novo Treino"} onClose={onClose} width={600}>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 0 }}>
+            <Input label="Nome do treino" value={data.name} onChange={v => setData(d => ({ ...d, name: v }))} style={{ marginRight: 8 }} placeholder="Ex: Treino A — Peito & Tríceps" required />
+            <Input label="Duração (min)" value={data.dur} onChange={v => setData(d => ({ ...d, dur: parseInt(v) || 55 }))} type="number" />
+          </div>
+          <Select label="Aluno" value={data.stuId || ""} onChange={v => setData(d => ({ ...d, stuId: parseInt(v) || null }))}>
+            <option value="">Selecione o aluno...</option>
+            {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </Select>
+
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, textTransform: "uppercase" }}>Exercícios</div>
+              <Btn size="sm" variant="lime" onClick={() => setShowExPicker(p => !p)}>
+                <Icon n="plus" s={13} c={C.bg} /> Adicionar
+              </Btn>
+            </div>
+
+            {showExPicker && (
+              <div style={{ marginBottom: 12 }}>
+                <input value={exSearch} onChange={e => setExSearch(e.target.value)}
+                  placeholder="Buscar exercício..."
+                  style={{
+                    width: "100%", padding: "8px 12px", borderRadius: 9, border: `1px solid ${C.borderHi}`,
+                    background: C.bg3, color: C.text, fontSize: 12, outline: "none", marginBottom: 8
+                  }} />
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 5, maxHeight: 120, overflowY: "auto" }}>
+                  {filteredEx.map(e => (
+                    <div key={e} onClick={() => addEx(e)} style={{
+                      padding: "4px 10px", borderRadius: 6, background: C.bg4,
+                      border: `1px solid ${C.border}`, fontSize: 11, color: C.muted,
+                      cursor: "pointer", transition: "all .13s",
+                    }}
+                      onMouseEnter={el => el.currentTarget.style.borderColor = C.lime}
+                      onMouseLeave={el => el.currentTarget.style.borderColor = C.border}>
+                      {e}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 6, minHeight: 40 }}>
+              {data.exs.length === 0
+                ? <div style={{ textAlign: "center", padding: "16px", color: C.dim, fontSize: 12, background: C.bg2, borderRadius: 9, border: `1px dashed ${C.border}` }}>
+                  Clique em "Adicionar" para incluir exercícios
+                </div>
+                : data.exs.map((ex, i) => (
+                  <div key={i} style={{
+                    background: C.bg3, borderRadius: 9, border: `1px solid ${C.border}`,
+                    padding: "10px 12px", display: "flex", alignItems: "flex-start", gap: 9,
+                  }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 7, color: C.text }}>{typeof ex === "string" ? ex : ex.name}</div>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        {[
+                          ["Séries", "sets", 4, 1, 10],
+                          ["Reps", "reps", 12, 1, 100],
+                          ["Kg", "kg", 0, 0, 500],
+                          ["Desc(s)", "rest", 60, 0, 300],
+                        ].map(([label, field, def, min, max]) => (
+                          <label key={field} style={{ display: "flex", alignItems: "center", gap: 4, color: C.muted, fontSize: 11 }}>
+                            {label}
+                            <input type="number" min={min} max={max} value={ex[field] ?? def}
+                              onChange={e => updateEx(i, field, +e.target.value)}
+                              style={{
+                                width: field === "kg" ? 52 : 44, padding: "3px 5px", borderRadius: 5, border: `1px solid ${C.border}`,
+                                background: C.bg2, color: field === "kg" ? C.lime : C.text, fontSize: 12, fontWeight: 700, outline: "none", textAlign: "center"
+                              }} />
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <button onClick={() => removeEx(i)} style={{
+                      width: 24, height: 24, borderRadius: 6, background: "rgba(255,69,96,.1)",
+                      border: "none", color: C.red, cursor: "pointer", fontSize: 13,
+                      display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 2,
+                    }}>✕</button>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 9, marginTop: 6 }}>
+            <Btn variant="ghost" onClick={onClose} full>Cancelar</Btn>
+            <Btn variant="lime" onClick={() => { if (!data.name || !data.stuId) return; onSave(data); }} full disabled={!data.name || !data.stuId}>
+              <Icon n="check" s={14} c={C.bg} /> Salvar Treino
+            </Btn>
+          </div>
+        </Modal>
+      );
+    }
+
+    // ── Diets Section ──────────────────────────────────────────────────
+    function Diets({ students, diets, setDiets, onShowToast }) {
+      const [stuFilter, setStuFilter] = useState("");
+      const [modal, setModal] = useState(null);
+      const [editDiet, setEditDiet] = useState(null);
+
+      const filtered = stuFilter ? diets.filter(d => d.stuId === parseInt(stuFilter)) : diets;
+
+      const saveDiet = (data) => {
+        let updated;
+        if (data.id && diets.find(x => x.id === data.id)) {
+          updated = diets.map(d => d.id === data.id ? { ...data, updAt: Date.now() } : d);
+        } else {
+          updated = [...diets, { ...data, id: Date.now(), updAt: Date.now() }];
+        }
+        setDiets(updated);
+        writeLS("vortex_dt", updated.map(d => ({
+          id: d.id, stu: students.find(s => s.id === d.stuId)?.name || "", name: d.name,
+          cal: d.cal, prot: d.prot, carb: d.carb, fat: d.fat, obs: d.obs, updAt: d.updAt,
+        })));
+        setModal(null);
+        onShowToast("✅ Dieta salva!");
+      };
+
+      const deleteDiet = (id) => {
+        const updated = diets.filter(d => d.id !== id);
+        setDiets(updated);
+        onShowToast("🗑 Dieta removida");
+      };
+
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1 }}>🥗 Planos Alimentares</div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <select value={stuFilter} onChange={e => setStuFilter(e.target.value)}
+                style={{ padding: "8px 12px", borderRadius: 9, border: `1px solid ${C.border}`, background: C.bg2, color: C.text, fontSize: 13, outline: "none" }}>
+                <option value="">Todos os alunos</option>
+                {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+              <Btn variant="lime" onClick={() => setModal({ type: "new" })}>
+                <Icon n="plus" s={14} c={C.bg} /> Nova Dieta
+              </Btn>
+            </div>
+          </div>
+
+          {filtered.length === 0
+            ? <div style={{ textAlign: "center", padding: "40px", background: C.bg1, borderRadius: 16, border: `2px dashed ${C.border}` }}>
+              <div style={{ fontSize: 40, marginBottom: 12 }}>🥗</div>
+              <div style={{ color: C.muted, marginBottom: 14 }}>Nenhum plano alimentar criado</div>
+              <Btn variant="lime" onClick={() => setModal({ type: "new" })}>+ Criar Dieta</Btn>
+            </div>
+            : <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))", gap: 12 }}>
+              {filtered.map(d => {
+                const stu = students.find(s => s.id === d.stuId);
+                return (
+                  <GlassCard key={d.id} style={{ padding: 16 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 12 }}>
+                      {stu && <Avatar name={stu.name} col={stu.col} size={34} />}
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 800, fontSize: 13 }}>{d.name}</div>
+                        <div style={{ color: C.muted, fontSize: 11 }}>{stu?.name} · Atualizado {fmtDate(d.updAt)}</div>
+                      </div>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6, marginBottom: 12 }}>
+                      {[["🔥", d.cal, "kcal", C.lime], ["🥩", d.prot + "g", "Prot.", C.blue], ["🌾", d.carb + "g", "Carb.", C.gold], ["🫒", d.fat + "g", "Gordura", C.orange]].map(([e, v, l, col]) => (
+                        <div key={l} style={{ background: C.bg3, borderRadius: 8, padding: "7px", textAlign: "center" }}>
+                          <div style={{ fontSize: 14, marginBottom: 2 }}>{e}</div>
+                          <div style={{ color: col, fontWeight: 800, fontSize: 12 }}>{v}</div>
+                          <div style={{ color: C.dim, fontSize: 9, fontWeight: 600 }}>{l}</div>
+                        </div>
+                      ))}
+                    </div>
+                    {d.obs && <div style={{ color: C.muted, fontSize: 11, fontStyle: "italic", marginBottom: 10, padding: "8px 10px", background: C.bg2, borderRadius: 7 }}>📋 {d.obs}</div>}
+                    <div style={{ display: "flex", gap: 6 }}>
+                      <Btn size="sm" variant="lime" onClick={() => { setEditDiet({ ...d }); setModal({ type: "edit" }); }} style={{ flex: 1 }}>✏️ Editar</Btn>
+                      <Btn size="sm" variant="danger" onClick={() => deleteDiet(d.id)}><Icon n="trash" s={13} c={C.red} /></Btn>
+                    </div>
+                  </GlassCard>
+                );
+              })}
+            </div>
+          }
+
+          {(modal?.type === "new" || modal?.type === "edit") && (
+            <DietModal diet={modal.type === "edit" ? editDiet : { stuId: null, name: "", cal: 2000, prot: 150, carb: 220, fat: 70, obs: "" }}
+              students={students} onClose={() => setModal(null)} onSave={saveDiet} />
+          )}
+        </div>
+      );
+    }
+
+    function DietModal({ diet, students, onClose, onSave }) {
+      const [data, setData] = useState(diet || { stuId: null, name: "", cal: 2000, prot: 150, carb: 220, fat: 70, obs: "" });
+      return (
+        <Modal title={data.id ? "Editar Dieta" : "Nova Dieta"} onClose={onClose} width={520}>
+          <Select label="Aluno" value={data.stuId || ""} onChange={v => setData(d => ({ ...d, stuId: parseInt(v) || null }))}>
+            <option value="">Selecione o aluno...</option>
+            {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </Select>
+          <Input label="Nome da dieta" value={data.name} onChange={v => setData(d => ({ ...d, name: v }))} placeholder="Ex: Dieta de Hipertrofia" required />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+            <Input label="Calorias (kcal)" value={data.cal} onChange={v => setData(d => ({ ...d, cal: parseInt(v) || 0 }))} type="number" style={{ marginRight: 8 }} />
+            <Input label="Proteína (g)" value={data.prot} onChange={v => setData(d => ({ ...d, prot: parseInt(v) || 0 }))} type="number" />
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+            <Input label="Carboidrato (g)" value={data.carb} onChange={v => setData(d => ({ ...d, carb: parseInt(v) || 0 }))} type="number" style={{ marginRight: 8 }} />
+            <Input label="Gordura (g)" value={data.fat} onChange={v => setData(d => ({ ...d, fat: parseInt(v) || 0 }))} type="number" />
+          </div>
+          <div style={{ marginBottom: 14 }}>
+            <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 6, textTransform: "uppercase" }}>Observações</div>
+            <textarea value={data.obs} onChange={e => setData(d => ({ ...d, obs: e.target.value }))} rows={3}
+              placeholder="Notas sobre a dieta..."
+              style={{
+                width: "100%", background: C.bg3, border: `1px solid ${C.borderHi}`, borderRadius: 9,
+                padding: "10px 12px", color: C.text, fontSize: 13, outline: "none", resize: "none", fontFamily: "inherit", boxSizing: "border-box"
+              }} />
+          </div>
+          <div style={{ display: "flex", gap: 9 }}>
+            <Btn variant="ghost" onClick={onClose} full>Cancelar</Btn>
+            <Btn variant="lime" onClick={() => { if (!data.name || !data.stuId) return; onSave(data); }} full disabled={!data.name || !data.stuId}>
+              <Icon n="check" s={14} c={C.bg} /> Salvar Dieta
+            </Btn>
+          </div>
+        </Modal>
+      );
+    }
+
+    // ── Measures Section ───────────────────────────────────────────────
+    function Measures({ students, measures, setMeasures, onShowToast }) {
+      const [stuFilter, setStuFilter] = useState("");
+      const [modal, setModal] = useState(null);
+      const [newM, setNewM] = useState({ date: "", peso: 0, altura: 0, peito: 0, cintura: 0, braco: 0, bf: 0, obs: "" });
+
+      const filteredStudents = stuFilter ? students.filter(s => s.id === parseInt(stuFilter)) : students;
+
+      const saveMeasure = (stuId) => {
+        if (!newM.date || !newM.peso) { onShowToast("⚠ Data e peso são obrigatórios", "warn"); return; }
+        const updated = { ...measures, [stuId]: [...(measures[stuId] || []), { ...newM, peso: +newM.peso, altura: +newM.altura, peito: +newM.peito, cintura: +newM.cintura, braco: +newM.braco, bf: +newM.bf }].sort((a, b) => a.date < b.date ? -1 : 1) };
+        setMeasures(updated);
+        writeLS("vortex_measures", Object.entries(updated).reduce((acc, [k, v]) => { acc[k] = v; return acc; }, {}));
+        setModal(null);
+        setNewM({ date: "", peso: 0, altura: 0, peito: 0, cintura: 0, braco: 0, bf: 0, obs: "" });
+        onShowToast("✅ Medição registrada!");
+      };
+
+      const deleteMeasure = (stuId, date) => {
+        const updated = { ...measures, [stuId]: (measures[stuId] || []).filter(m => m.date !== date) };
+        setMeasures(updated);
+        onShowToast("🗑 Medição removida");
+      };
+
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1 }}>📏 Fichas & Medidas</div>
+            <select value={stuFilter} onChange={e => setStuFilter(e.target.value)}
+              style={{ padding: "8px 12px", borderRadius: 9, border: `1px solid ${C.border}`, background: C.bg2, color: C.text, fontSize: 13, outline: "none" }}>
+              <option value="">Todos os alunos</option>
+              {students.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {filteredStudents.map(s => {
+              const ms = (measures[s.id] || []).sort((a, b) => a.date < b.date ? -1 : 1);
+              const last = ms[ms.length - 1];
+              const first = ms[0];
+              const weightData = ms.map(m => m.peso);
+              return (
+                <GlassCard key={s.id} style={{ padding: 18 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
+                    <Avatar name={s.name} col={s.col} size={40} />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 800, fontSize: 15 }}>{s.name}</div>
+                      <div style={{ color: C.muted, fontSize: 12 }}>{s.plan} · {ms.length} medição{ms.length !== 1 ? "ões" : ""}</div>
+                    </div>
+                    {last && (
+                      <div style={{ textAlign: "right" }}>
+                        <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 22, color: C.lime }}>{last.peso}kg</div>
+                        {ms.length > 1 && <div style={{ fontSize: 11, color: (last.peso - first.peso) > 0 ? C.green : C.red, fontWeight: 700 }}>
+                          {(last.peso - first.peso) > 0 ? "+" : ""}{(last.peso - first.peso).toFixed(1)}kg vs início
+                        </div>}
+                      </div>
+                    )}
+                    <Btn size="sm" variant="lime" onClick={() => setModal({ type: "add", stuId: s.id })}>
+                      <Icon n="plus" s={13} c={C.bg} /> Medir
+                    </Btn>
+                  </div>
+
+                  {ms.length > 1 && (
+                    <div style={{ marginBottom: 14 }}>
+                      <div style={{ fontSize: 11, color: C.muted, fontWeight: 700, marginBottom: 6 }}>HISTÓRICO DE PESO</div>
+                      <Sparkline data={weightData} color={s.col} height={44} width={400} />
+                    </div>
+                  )}
+
+                  {last && (
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(90px,1fr))", gap: 7, marginBottom: 12 }}>
+                      {[["⚖️", "Peso", last.peso, "kg", C.lime], ["📏", "Altura", last.altura, "cm", C.blue],
+                      ["🔥", "G.C.", last.bf, "%", C.orange], ["💪", "Peito", last.peito, "cm", C.cyan],
+                      ["📐", "Cintura", last.cintura, "cm", C.purple], ["💪", "Braço", last.braco, "cm", C.green]]
+                        .filter(([_, __, v]) => v > 0)
+                        .map(([icon, label, value, unit, col]) => (
+                          <div key={label} style={{ background: C.bg3, borderRadius: 9, padding: "9px 7px", textAlign: "center" }}>
+                            <div style={{ fontSize: 16, marginBottom: 3 }}>{icon}</div>
+                            <div style={{ color: col, fontWeight: 800, fontSize: 14 }}>{value}<span style={{ fontSize: 10, color: C.muted }}>{unit}</span></div>
+                            <div style={{ color: C.dim, fontSize: 9, fontWeight: 700, marginTop: 2 }}>{label.toUpperCase()}</div>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+
+                  {ms.length > 0 && (
+                    <div style={{ maxHeight: 160, overflowY: "auto" }}>
+                      {ms.slice().reverse().map(m => (
+                        <div key={m.date} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: `1px solid ${C.border}`, fontSize: 12 }}>
+                          <span style={{ color: C.muted, fontSize: 11, flexShrink: 0, minWidth: 70 }}>{m.date}</span>
+                          <span style={{ color: C.lime, fontWeight: 700 }}>{m.peso}kg</span>
+                          {m.bf > 0 && <span style={{ color: C.orange }}>{m.bf}% GC</span>}
+                          {m.peito > 0 && <span style={{ color: C.muted }}>P:{m.peito}cm</span>}
+                          {m.cintura > 0 && <span style={{ color: C.muted }}>C:{m.cintura}cm</span>}
+                          {m.braco > 0 && <span style={{ color: C.muted }}>B:{m.braco}cm</span>}
+                          {m.obs && <span style={{ color: C.dim, fontSize: 10, marginLeft: "auto", fontStyle: "italic" }}>"{m.obs}"</span>}
+                          <button onClick={() => deleteMeasure(s.id, m.date)} style={{ background: "none", border: "none", color: C.red, cursor: "pointer", padding: "0 2px", marginLeft: "auto", fontSize: 12 }}>✕</button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {ms.length === 0 && (
+                    <div style={{ textAlign: "center", padding: "20px", color: C.muted, background: C.bg2, borderRadius: 9, fontSize: 12 }}>
+                      Nenhuma medição registrada. Clique em "Medir" para iniciar.
+                    </div>
+                  )}
+                </GlassCard>
+              );
+            })}
+          </div>
+
+          {modal?.type === "add" && (
+            <Modal title="Nova Medição" onClose={() => setModal(null)} width={480}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+                <Input label="Data" value={newM.date} onChange={v => setNewM(p => ({ ...p, date: v }))} type="date" style={{ marginRight: 8 }} required />
+                <Input label="Peso (kg)" value={newM.peso || ""} onChange={v => setNewM(p => ({ ...p, peso: v }))} type="number" required />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+                <Input label="Altura (cm)" value={newM.altura || ""} onChange={v => setNewM(p => ({ ...p, altura: v }))} type="number" style={{ marginRight: 8 }} />
+                <Input label="% Gordura Corporal" value={newM.bf || ""} onChange={v => setNewM(p => ({ ...p, bf: v }))} type="number" />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 0 }}>
+                <Input label="Peito (cm)" value={newM.peito || ""} onChange={v => setNewM(p => ({ ...p, peito: v }))} type="number" style={{ marginRight: 8 }} />
+                <Input label="Cintura (cm)" value={newM.cintura || ""} onChange={v => setNewM(p => ({ ...p, cintura: v }))} type="number" style={{ marginRight: 8 }} />
+                <Input label="Braço (cm)" value={newM.braco || ""} onChange={v => setNewM(p => ({ ...p, braco: v }))} type="number" />
+              </div>
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 6, textTransform: "uppercase" }}>Observação</div>
+                <textarea value={newM.obs} onChange={e => setNewM(p => ({ ...p, obs: e.target.value }))} rows={2}
+                  style={{
+                    width: "100%", background: C.bg3, border: `1px solid ${C.borderHi}`, borderRadius: 9,
+                    padding: "8px 12px", color: C.text, fontSize: 12, outline: "none", resize: "none", fontFamily: "inherit", boxSizing: "border-box"
+                  }}
+                  placeholder="Observações do coach..." />
+              </div>
+              <div style={{ display: "flex", gap: 9 }}>
+                <Btn variant="ghost" onClick={() => setModal(null)} full>Cancelar</Btn>
+                <Btn variant="lime" onClick={() => saveMeasure(modal.stuId)} full>
+                  <Icon n="check" s={14} c={C.bg} /> Registrar Medição
+                </Btn>
+              </div>
+            </Modal>
+          )}
+        </div>
+      );
+    }
+
+    // ── Finance Section ────────────────────────────────────────────────
+    function Finance({ students, setStudents, onShowToast }) {
+      const [modal, setModal] = useState(null);
+      const [editStu, setEditStu] = useState(null);
+
+      const totalPaid = students.filter(s => s.payStatus === "paid").length;
+      const totalOverdue = students.filter(s => s.payStatus === "overdue").length;
+      const totalPending = students.filter(s => s.payStatus === "pending").length;
+      const totalRevenue = totalPaid * 139.90;
+      const atRiskRevenue = totalOverdue * 139.90;
+
+      const updatePay = (id, status) => {
+        const updated = students.map(s => s.id === id ? { ...s, payStatus: status, payDue: status === "paid" ? new Date(NOW + 30 * DAY) : s.payDue } : s);
+        setStudents(updated);
+        writeLS("vortex_students", updated);
+        onShowToast(`✅ Pagamento atualizado!`);
+        setModal(null);
+      };
+
+      return (
+        <div>
+          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1, marginBottom: 16 }}>💰 Financeiro & Mensalidades</div>
+
+          {/* Summary */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 12, marginBottom: 20 }}>
+            {[
+              { label: "Receita Estimada", val: `R$${totalRevenue.toFixed(0)}`, col: C.lime, icon: "dollar" },
+              { label: "Pagos", val: totalPaid, col: C.green, icon: "check" },
+              { label: "Pendentes", val: totalPending, col: C.gold, icon: "alert" },
+              { label: "Inadimplentes", val: totalOverdue, col: C.red, icon: "x" },
+              { label: "A Recuperar", val: `R$${atRiskRevenue.toFixed(0)}`, col: C.red, icon: "trending" },
+              { label: "Taxa de Adimplência", val: `${Math.round(totalPaid / students.length * 100)}%`, col: C.green, icon: "target" },
+            ].map(card => (
+              <GlassCard key={card.label} style={{ padding: 16, position: "relative", overflow: "hidden" }}>
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 3, background: card.col, opacity: .7 }} />
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: `${card.col}18`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
+                  <Icon n={card.icon} s={15} c={card.col} />
+                </div>
+                <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 26, color: C.text, marginBottom: 2 }}>{card.val}</div>
+                <div style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>{card.label}</div>
+              </GlassCard>
+            ))}
+          </div>
+
+          {/* Plans */}
+          <div style={{ marginBottom: 20 }}>
+            <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 12 }}>📋 Planos Disponíveis</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 12 }}>
+              {PLANS.map((plan, i) => (
+                <GlassCard key={plan.id} style={{ padding: 18, border: i === 1 ? `1px solid rgba(200,241,53,.3)` : undefined, position: "relative" }}>
+                  {i === 1 && <div style={{ position: "absolute", top: -8, right: 16, background: C.g1, borderRadius: 999, padding: "2px 10px", fontSize: 10, fontWeight: 900, color: C.bg }}>MAIS POPULAR</div>}
+                  <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 20, letterSpacing: 1, color: i === 1 ? C.lime : C.text, marginBottom: 4 }}>{plan.name}</div>
+                  <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 32, color: C.text, marginBottom: 12 }}>
+                    R${plan.price.toFixed(2)}<span style={{ fontSize: 14, color: C.muted, fontFamily: "'Oswald',sans-serif" }}>/mês</span>
+                  </div>
+                  {plan.features.map(f => (
+                    <div key={f} style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 7, fontSize: 12, color: C.muted }}>
+                      <Icon n="check" s={13} c={C.lime} />{f}
+                    </div>
+                  ))}
+                  <div style={{ marginTop: 10, fontSize: 12, color: C.muted, borderTop: `1px solid ${C.border}`, paddingTop: 10 }}>
+                    {students.filter(s => s.plan.includes(plan.name.slice(0, 3))).length} alunos neste plano
+                  </div>
+                </GlassCard>
+              ))}
+            </div>
+          </div>
+
+          {/* Students Financial Table */}
+          <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 12 }}>👥 Status por Aluno</div>
+          <GlassCard style={{ overflow: "hidden" }}>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 600 }}>
+                <thead>
+                  <tr style={{ borderBottom: `1px solid ${C.border}` }}>
+                    {["Aluno", "Plano", "Vencimento", "Status", "Ação"].map(h => (
+                      <th key={h} style={{ padding: "11px 14px", textAlign: "left", color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .4, background: "rgba(11,14,23,0.9)" }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {students.map(s => (
+                    <tr key={s.id} style={{ borderBottom: `1px solid ${C.border}` }}
+                    >
+                      <td style={{ padding: "12px 14px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                          <Avatar name={s.name} col={s.col} size={32} />
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: 13 }}>{s.name}</div>
+                            <div style={{ color: C.muted, fontSize: 11 }}>{s.email}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td style={{ padding: "12px 14px", color: C.muted, fontSize: 13 }}>{s.plan}</td>
+                      <td style={{ padding: "12px 14px", color: daysSince(s.payDue) < 0 ? C.red : C.muted, fontSize: 13 }}>{fmtDate(s.payDue)}</td>
+                      <td style={{ padding: "12px 14px" }}><PayBadge status={s.payStatus} /></td>
+                      <td style={{ padding: "12px 14px" }}>
+                        <div style={{ display: "flex", gap: 5 }}>
+                          <Btn size="sm" variant="lime" onClick={() => updatePay(s.id, "paid")} disabled={s.payStatus === "paid"}>✓ Confirmar</Btn>
+                          <Btn size="sm" variant="danger" onClick={() => updatePay(s.id, "overdue")} disabled={s.payStatus === "overdue"}>Inadimp.</Btn>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </GlassCard>
+        </div>
+      );
+    }
+
+    // ── Communications Section ─────────────────────────────────────────
+    function Communications({ students, onShowToast }) {
+      const [modal, setModal] = useState(null);
+      const [bulkType, setBulkType] = useState(null);
+      const [bulkMsg, setBulkMsg] = useState("");
+      const [selectedStudents, setSelectedStudents] = useState([]);
+      const [notifHistory, setNotifHistory] = useState([]);
+
+      useEffect(() => {
+        const load = () => setNotifHistory(readLS("vortex_notifs", []).slice(0, 20));
+        load();
+        const iv = setInterval(load, 4000);
+        return () => clearInterval(iv);
+      }, []);
+
+      const sendBulk = () => {
+        if (!bulkMsg.trim()) { onShowToast("⚠ Escreva a mensagem", "warn"); return; }
+        const targets = selectedStudents.length > 0 ? students.filter(s => selectedStudents.includes(s.id)) : students;
+        const notifs = readLS("vortex_notifs", []);
+        const label = NOTIF_TYPES.find(x => x.id === bulkType) || NOTIF_TYPES[0];
+        const news = targets.map(s => ({
+          id: Date.now() + Math.random(), stuName: s.name, stuId: s.id,
+          type: bulkType || "msg", typeLabel: (label.icon + " " + label.label), msg: bulkMsg, ts: Date.now(), read: false,
+        }));
+        writeLS("vortex_notifs", [...news, ...notifs].slice(0, 200));
+        setModal(null);
+        setBulkMsg(""); setBulkType(null); setSelectedStudents([]);
+        setNotifHistory([...news, ...notifHistory].slice(0, 20));
+        onShowToast(`📱 ${targets.length} notificações enviadas!`);
+      };
+
+      const deleteNotif = (id) => {
+        const updated = notifHistory.filter(n => n.id !== id);
+        setNotifHistory(updated);
+        writeLS("vortex_notifs", updated);
+      };
+
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1 }}>📡 Comunicação</div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <Btn variant="lime" onClick={() => setModal({ type: "bulk" })}>
+                <Icon n="send" s={14} c={C.bg} /> Envio em Massa
+              </Btn>
+              <Btn variant="blue">
+                <Icon n="whatsapp" s={14} c={C.blue} /> WhatsApp
+              </Btn>
+            </div>
+          </div>
+
+          {/* Quick notification cards */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 12, marginBottom: 20 }}>
+            {[
+              { icon: "⚠️", label: "Avisar inativos", desc: "Alunos sem treinar ≥5 dias", color: C.orange, action: "alert" },
+              { icon: "🏆", label: "Parabenizar top", desc: "Ranking de VortexCoins", color: C.gold, action: "congrats" },
+              { icon: "💊", label: "Dica de suplemento", desc: "Para todos os alunos", color: C.purple, action: "supp" },
+              { icon: "📅", label: "Mudança de grade", desc: "Horários atualizados", color: C.blue, action: "sched" },
+            ].map(item => (
+              <GlassCard key={item.label} style={{ padding: 16, cursor: "pointer" }} onClick={() => {
+                setBulkType(item.action);
+                const tplt = NOTIF_TEMPLATES[item.action];
+                setBulkMsg(tplt ? tplt("pessoal") : "");
+                setModal({ type: "bulk" });
+              }}>
+                <div style={{ fontSize: 28, marginBottom: 8 }}>{item.icon}</div>
+                <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 4, color: item.color }}>{item.label}</div>
+                <div style={{ color: C.muted, fontSize: 11 }}>{item.desc}</div>
+              </GlassCard>
+            ))}
+          </div>
+
+          {/* Notification History */}
+          <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 12 }}>📋 Histórico de Notificações</div>
+          {notifHistory.length === 0
+            ? <div style={{ textAlign: "center", padding: "30px", color: C.muted, background: C.bg1, borderRadius: 16, border: `2px dashed ${C.border}` }}>
+              Nenhuma notificação enviada ainda.
+            </div>
+            : notifHistory.map((n, i) => (
+              <div key={n.id || i} style={{
+                background: C.bg1, borderRadius: 12, border: `1px solid ${C.border}`,
+                padding: "12px 16px", marginBottom: 8, display: "flex", alignItems: "center", gap: 12,
+              }}>
+                <div style={{
+                  width: 36, height: 36, borderRadius: 9, background: `${C.bg3}`,
+                  display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, flexShrink: 0
+                }}>
+                  {n.typeLabel?.split(" ")[0] || "💬"}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontWeight: 700, fontSize: 13 }}>{n.stuName}</div>
+                  <div style={{ color: C.muted, fontSize: 12, marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>"{n.msg}"</div>
+                </div>
+                <div style={{ textAlign: "right", flexShrink: 0 }}>
+                  <div style={{ color: C.muted, fontSize: 11 }}>{fmtAgo(n.ts)}</div>
+                  <div style={{ color: C.muted, fontSize: 10 }}>{n.typeLabel?.split(" ").slice(1).join(" ")}</div>
+                </div>
+                <button onClick={() => deleteNotif(n.id)} style={{ background: "rgba(255,69,96,.08)", border: "1px solid rgba(255,69,96,.2)", borderRadius: 7, width: 28, height: 28, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: C.red, flexShrink: 0 }}>
+                  <Icon n="x" s={13} c={C.red} />
+                </button>
+              </div>
+            ))
+          }
+
+          {/* Bulk send modal */}
+          {modal?.type === "bulk" && (
+            <Modal title="Envio em Massa" onClose={() => setModal(null)} width={520}>
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 8, textTransform: "uppercase" }}>Tipo</div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 7 }}>
+                  {NOTIF_TYPES.map(t => (
+                    <div key={t.id} onClick={() => { setBulkType(t.id); if (NOTIF_TEMPLATES[t.id]) setBulkMsg(NOTIF_TEMPLATES[t.id]("pessoal")); }} style={{
+                      padding: "8px 10px", borderRadius: 9, cursor: "pointer",
+                      display: "flex", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 600,
+                      background: bulkType === t.id ? "rgba(200,241,53,.08)" : C.bg3,
+                      border: `1px solid ${bulkType === t.id ? "rgba(200,241,53,.35)" : C.border}`,
+                      color: bulkType === t.id ? C.lime : C.muted, transition: "all .15s",
+                    }}>
+                      <span style={{ fontSize: 16 }}>{t.icon}</span>{t.label}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 8, textTransform: "uppercase" }}>Destinatários</div>
+                <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+                  <Btn size="sm" variant={selectedStudents.length === 0 ? "lime" : "ghost"} onClick={() => setSelectedStudents([])}>Todos ({students.length})</Btn>
+                  <Btn size="sm" variant="ghost" onClick={() => setSelectedStudents(students.filter(s => statusOf(s) === "alert").map(s => s.id))}>⚠ Alertas</Btn>
+                  <Btn size="sm" variant="ghost" onClick={() => setSelectedStudents(students.filter(s => s.payStatus === "overdue").map(s => s.id))}>Inadimp.</Btn>
+                </div>
+                {selectedStudents.length > 0 && <div style={{ fontSize: 12, color: C.lime }}>{selectedStudents.length} aluno{selectedStudents.length !== 1 ? "s" : ""} selecionado{selectedStudents.length !== 1 ? "s" : ""}</div>}
+              </div>
+
+              <div style={{ marginBottom: 16 }}>
+                <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, letterSpacing: .5, marginBottom: 6, textTransform: "uppercase" }}>Mensagem</div>
+                <textarea value={bulkMsg} onChange={e => setBulkMsg(e.target.value)} rows={4}
+                  style={{
+                    width: "100%", background: C.bg3, border: `1px solid ${C.borderHi}`, borderRadius: 9,
+                    padding: "10px 12px", color: C.text, fontSize: 13, outline: "none", resize: "none", fontFamily: "inherit", lineHeight: 1.6, boxSizing: "border-box"
+                  }} />
+              </div>
+
+              <div style={{ display: "flex", gap: 9 }}>
+                <Btn variant="ghost" onClick={() => setModal(null)} full>Cancelar</Btn>
+                <Btn variant="lime" onClick={sendBulk} full>
+                  <Icon n="send" s={14} c={C.bg} />
+                  Enviar para {selectedStudents.length > 0 ? selectedStudents.length : students.length} alunos
+                </Btn>
+              </div>
+
+              <div style={{ marginTop: 12, padding: "10px 12px", background: "rgba(37,211,102,.06)", border: "1px solid rgba(37,211,102,.2)", borderRadius: 9, display: "flex", alignItems: "center", gap: 8 }}>
+                <Icon n="whatsapp" s={16} c="#25d166" />
+                <span style={{ color: "#25d166", fontSize: 12, fontWeight: 600 }}>WhatsApp Business API — integração ativa (placeholder)</span>
+              </div>
+            </Modal>
+          )}
+        </div>
+      );
+    }
+
+    // ── Gamification Section ───────────────────────────────────────────
+    function Gamification({ students, onShowToast }) {
+      const sorted = [...students].sort((a, b) => b.coins - a.coins);
+      const topStreak = [...students].sort((a, b) => b.streak - a.streak).slice(0, 3);
+
+      const [coachPoints, setCoachPoints] = useState(readLS("vortex_coach_pts", 1250));
+
+      const awardCoins = (stuId, amount, reason) => {
+        onShowToast(`⚡ +${amount} VortexCoins adicionados!`);
+      };
+
+      const coachMissions = [
+        { icon: "📅", label: "Atualizar treino de 5 alunos", pts: 100, done: false },
+        { icon: "📏", label: "Registrar medidas mensais", pts: 150, done: true },
+        { icon: "🎯", label: "0 evasões no mês", pts: 300, done: false },
+        { icon: "⭐", label: "5 alunos atingirem meta", pts: 200, done: true },
+        { icon: "📱", label: "Enviar 20 notificações", pts: 50, done: false },
+      ];
+
+      return (
+        <div>
+          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1, marginBottom: 16 }}>🏆 Gamificação & Rankings</div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 13, marginBottom: 20 }}>
+            {/* Student Ranking */}
+            <GlassCard style={{ padding: 20 }}>
+              <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 14 }}>🏆 Ranking VortexCoins</div>
+              {sorted.map((s, i) => (
+                <div key={s.id} style={{
+                  display: "flex", alignItems: "center", gap: 10,
+                  padding: "9px 0", borderBottom: `1px solid ${C.border}`,
+                }}>
+                  <div style={{
+                    width: 24, textAlign: "center", fontWeight: 900,
+                    fontSize: i < 3 ? 16 : 12,
+                    color: i === 0 ? "#ffd700" : i === 1 ? "#c0c0c0" : i === 2 ? "#cd7f32" : C.dim,
+                  }}>
+                    {i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : i + 1}
+                  </div>
+                  <Avatar name={s.name} col={s.col} size={30} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</div>
+                    <div style={{ color: C.muted, fontSize: 10 }}>🔥 {s.streak} dias</div>
+                  </div>
+                  <div style={{ color: C.gold, fontWeight: 900, fontSize: 13 }}>⚡{s.coins}</div>
+                  <Btn size="sm" variant="ghost" style={{ padding: "3px 7px" }} onClick={() => awardCoins(s.id, 50, "Bonus manual")}>+50</Btn>
+                </div>
+              ))}
+            </GlassCard>
+
+            {/* How to Earn */}
+            <GlassCard style={{ padding: 20 }}>
+              <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 14 }}>⚡ Como os Alunos Ganham</div>
+              {[
+                ["🏋️", "Completar treino", "50 coins"],
+                ["🔥", "7 dias de streak", "200 coins"],
+                ["💪", "Bater PR pessoal", "100 coins"],
+                ["📸", "Foto de evolução", "75 coins"],
+                ["📍", "Check-in na academia", "15 coins"],
+                ["👥", "Indicar amigo", "300 coins"],
+                ["🎯", "Atingir meta mensal", "250 coins"],
+              ].map(([icon, action, reward]) => (
+                <div key={action} style={{ display: "flex", alignItems: "center", gap: 9, padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>
+                  <span style={{ fontSize: 17 }}>{icon}</span>
+                  <div style={{ flex: 1, fontSize: 12, fontWeight: 600 }}>{action}</div>
+                  <span style={{ background: C.limeD, color: C.lime, border: `1px solid rgba(200,241,53,.25)`, borderRadius: 999, padding: "2px 9px", fontSize: 11, fontWeight: 700 }}>{reward}</span>
+                </div>
+              ))}
+            </GlassCard>
+          </div>
+
+          {/* Coach Points */}
+          <GlassCard style={{ padding: 20, marginBottom: 16, border: `1px solid rgba(200,241,53,.2)` }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
+              <div>
+                <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 20, letterSpacing: 1, color: C.lime }}>🎖 Seus CoachCoins</div>
+                <div style={{ color: C.muted, fontSize: 12 }}>Ganhe pontos por metas de coaching atingidas</div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 36, color: C.gold }}>{coachPoints}</div>
+                <div style={{ color: C.muted, fontSize: 11 }}>CoachCoins acumulados</div>
+              </div>
+            </div>
+            <ProgressBar pct={(coachPoints % 1000) / 10} color={C.gold} height={6} />
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 5 }}>
+              <span style={{ fontSize: 10, color: C.muted }}>Próximo nível: {1000 - coachPoints % 1000} pts</span>
+              <span style={{ fontSize: 10, color: C.gold }}>Nível {Math.floor(coachPoints / 1000) + 1}</span>
+            </div>
+          </GlassCard>
+
+          {/* Coach Missions */}
+          <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 12 }}>🎯 Missões do Coach</div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(240px,1fr))", gap: 11 }}>
+            {coachMissions.map((m, i) => (
+              <GlassCard key={i} style={{ padding: 16, border: `1px solid ${m.done ? "rgba(34,208,122,.25)" : C.border}`, background: m.done ? "rgba(34,208,122,.04)" : undefined }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <div style={{ fontSize: 24 }}>{m.icon}</div>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 700, fontSize: 12, marginBottom: 3, color: m.done ? C.green : C.text }}>{m.label}</div>
+                    <span style={{ background: C.limeD, color: C.lime, border: `1px solid rgba(200,241,53,.25)`, borderRadius: 999, padding: "1px 8px", fontSize: 10, fontWeight: 700 }}>+{m.pts} pts</span>
+                  </div>
+                  {m.done && <div style={{ width: 24, height: 24, borderRadius: "50%", background: "rgba(34,208,122,.2)", display: "flex", alignItems: "center", justifyContent: "center" }}><Icon n="check" s={13} c={C.green} /></div>}
+                </div>
+              </GlassCard>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // ── Reports Section ────────────────────────────────────────────────
+    function Reports({ students, workouts, onShowToast }) {
+      const active = students.filter(s => statusOf(s) === "active").length;
+      const alert = students.filter(s => statusOf(s) === "alert").length;
+      const inactive = students.filter(s => s.status === "inactive").length;
+      const retention = Math.round(active / students.length * 100);
+      const churn = Math.round((inactive + alert) / students.length * 100);
+
+      const monthData = [
+        { month: "Jan", active: 45, new: 5, churned: 2, revenue: 6255 },
+        { month: "Fev", active: 48, new: 6, churned: 3, revenue: 6691 },
+        { month: "Mar", active: 51, new: 7, churned: 4, revenue: 7098 },
+        { month: "Abr", active: 49, new: 3, churned: 5, revenue: 6820 },
+        { month: "Mai", active: 53, new: 8, churned: 4, revenue: 7378 },
+        { month: "Jun", active: 55, new: 6, churned: 4, revenue: 7657 },
+      ];
+
+      const exportPDF = () => {
+        onShowToast("📄 Relatório PDF gerado e baixado!");
+      };
+
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1 }}>📊 Relatórios</div>
+            <Btn variant="lime" onClick={exportPDF}>
+              <Icon n="download" s={14} c={C.bg} /> Exportar PDF
+            </Btn>
+          </div>
+
+          {/* KPIs */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 12, marginBottom: 20 }}>
+            {[
+              { label: "Taxa de Retenção", val: `${retention}%`, col: C.green },
+              { label: "Taxa de Churn", val: `${churn}%`, col: C.red },
+              { label: "Alunos Ativos", val: active, col: C.lime },
+              { label: "Em Alerta", val: alert, col: C.orange },
+              { label: "Inativos", val: inactive, col: C.muted },
+              { label: "Total Treinos", val: workouts.length, col: C.blue },
+            ].map(k => (
+              <GlassCard key={k.label} style={{ padding: 16 }}>
+                <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 28, color: k.col, marginBottom: 4 }}>{k.val}</div>
+                <div style={{ color: C.muted, fontSize: 11, fontWeight: 600 }}>{k.label}</div>
+              </GlassCard>
+            ))}
+          </div>
+
+          {/* Monthly table */}
+          <GlassCard style={{ overflow: "hidden", marginBottom: 16 }}>
+            <div style={{ padding: "16px 18px", borderBottom: `1px solid ${C.border}`, fontWeight: 800, fontSize: 14 }}>📅 Evolução Mensal (últimos 6 meses)</div>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 500 }}>
+                <thead>
+                  <tr style={{ borderBottom: `1px solid ${C.border}` }}>
+                    {["Mês", "Ativos", "Novos", "Churned", "Receita", "Retenção"].map(h => (
+                      <th key={h} style={{ padding: "10px 14px", textAlign: "left", color: C.muted, fontSize: 11, fontWeight: 700, background: "rgba(11,14,23,.9)" }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {monthData.map((row, i) => (
+                    <tr key={row.month} style={{ borderBottom: `1px solid ${C.border}` }}
+                    >
+                      <td style={{ padding: "10px 14px", fontWeight: 700 }}>{row.month}</td>
+                      <td style={{ padding: "10px 14px", color: C.lime, fontWeight: 700 }}>{row.active}</td>
+                      <td style={{ padding: "10px 14px", color: C.green }}>+{row.new}</td>
+                      <td style={{ padding: "10px 14px", color: C.red }}>-{row.churned}</td>
+                      <td style={{ padding: "10px 14px", color: C.gold, fontWeight: 700 }}>R${row.revenue.toLocaleString("pt-BR")}</td>
+                      <td style={{ padding: "10px 14px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <ProgressBar pct={(row.active - row.churned) / (row.active) * 100} color={C.green} height={4} />
+                          <span style={{ color: C.green, fontSize: 11, fontWeight: 700, flexShrink: 0 }}>{Math.round((row.active - row.churned) / (row.active) * 100)}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </GlassCard>
+
+          {/* LGPD */}
+          <GlassCard style={{ padding: 20, border: `1px solid rgba(59,130,246,.2)` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+              <Icon n="shield" s={20} c={C.blue} />
+              <div style={{ fontWeight: 800, fontSize: 14 }}>🔐 LGPD — Gestão de Dados</div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 10 }}>
+              {[
+                { icon: "📄", label: "Termos de Uso", desc: "Última versão: 01/01/2024" },
+                { icon: "🔒", label: "Política de Privacidade", desc: "Conforme LGPD" },
+                { icon: "📤", label: "Exportar dados do aluno", desc: "Solicitação via portal" },
+                { icon: "🗑", label: "Excluir dados", desc: "Direito ao esquecimento" },
+              ].map(item => (
+                <div key={item.label} style={{ background: C.bg2, borderRadius: 10, padding: "12px 14px", cursor: "pointer", border: `1px solid ${C.border}` }}>
+                  <div style={{ fontSize: 20, marginBottom: 6 }}>{item.icon}</div>
+                  <div style={{ fontWeight: 700, fontSize: 12, color: C.blue, marginBottom: 3 }}>{item.label}</div>
+                  <div style={{ color: C.muted, fontSize: 11 }}>{item.desc}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ marginTop: 14, padding: "10px 12px", background: "rgba(59,130,246,.05)", borderRadius: 8, fontSize: 11, color: C.muted }}>
+              ℹ️ Todos os dados são armazenados conforme a Lei Geral de Proteção de Dados (LGPD - Lei 13.709/2018). Os titulares podem solicitar acesso, correção ou exclusão de seus dados a qualquer momento.
+            </div>
+          </GlassCard>
+        </div>
+      );
+    }
+
+    // ── Settings Section ───────────────────────────────────────────────
+    function Settings({ gymId, setGymId, theme, setTheme, onShowToast }) {
+      const [auditLog] = useState([
+        { ts: NOW - 5 * 60000, action: "Treino criado", user: "Coach Ana Lima", detail: "Treino A para Lucas Ferreira" },
+        { ts: NOW - 30 * 60000, action: "Aluno cadastrado", user: "Coach Ana Lima", detail: "Rafael Costa — Emagrecimento" },
+        { ts: NOW - 120 * 60000, action: "Notificação enviada", user: "Coach Ana Lima", detail: "Alerta de evasão para Maria Souza" },
+        { ts: NOW - DAY, action: "Medição registrada", user: "Coach Ana Lima", detail: "Peso de Pedro Alves: 88kg" },
+        { ts: NOW - 2 * DAY, action: "Pagamento confirmado", user: "Sistema", detail: "Carla Mendes — Plano Plus" },
+      ]);
+
+      const themes = [
+        { id: "lime-neon", name: "Lime Neon", emoji: "⚡", color: "#c8f135" },
+        { id: "blue-ice", name: "Blue Ice", emoji: "🧊", color: "#38bdf8" },
+        { id: "purple-galaxy", name: "Purple Galaxy", emoji: "🌌", color: "#a855f7" },
+        { id: "orange-fire", name: "Orange Fire", emoji: "🔥", color: "#f97316" },
+        { id: "rose-gold", name: "Rose Gold", emoji: "🌹", color: "#f43f8e" },
+      ];
+
+      return (
+        <div>
+          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1, marginBottom: 16 }}>⚙️ Configurações</div>
+
+          {/* Gym Selector */}
+          <GlassCard style={{ padding: 20, marginBottom: 16 }}>
+            <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 14 }}>🏢 Multi-Academia</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))", gap: 10 }}>
+              {GYMS.map(g => (
+                <div key={g.id} onClick={() => { setGymId(g.id); onShowToast(`🏢 Academia alterada para ${g.name}`); }} style={{
+                  padding: "14px 16px", borderRadius: 12, cursor: "pointer",
+                  background: gymId === g.id ? "rgba(200,241,53,.08)" : C.bg2,
+                  border: `1px solid ${gymId === g.id ? "rgba(200,241,53,.35)" : C.border}`,
+                  transition: "all .18s",
+                }}>
+                  <div style={{ fontWeight: 800, fontSize: 14, color: gymId === g.id ? C.lime : C.text, marginBottom: 4 }}>{g.name}</div>
+                  <div style={{ color: C.muted, fontSize: 12 }}>{g.city}</div>
+                  {gymId === g.id && <div style={{ marginTop: 8, fontSize: 10, color: C.lime, fontWeight: 700 }}>● ATIVA</div>}
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+
+          {/* Theme */}
+          <GlassCard style={{ padding: 20, marginBottom: 16 }}>
+            <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 14 }}>🎨 Tema do Painel</div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              {themes.map(t => (
+                <div key={t.id} onClick={() => { setTheme(t.id); onShowToast(`🎨 Tema alterado para ${t.name}`); }} style={{
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 6,
+                  padding: "12px 16px", borderRadius: 12, cursor: "pointer", minWidth: 80,
+                  background: theme === t.id ? `${t.color}10` : C.bg2,
+                  border: `2px solid ${theme === t.id ? t.color : C.border}`, transition: "all .2s",
+                }}>
+                  <div style={{ fontSize: 24 }}>{t.emoji}</div>
+                  <div style={{ color: theme === t.id ? t.color : C.muted, fontSize: 10, fontWeight: 700 }}>{t.name.split(" ")[0]}</div>
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+
+          {/* Coach Profile */}
+          <GlassCard style={{ padding: 20, marginBottom: 16 }}>
+            <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 16 }}>👤 Perfil do Coach</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+              <Input label="Nome" value="Ana Lima" onChange={() => { }} style={{ marginRight: 8 }} />
+              <Input label="CREF" value="012345-G/SP" onChange={() => { }} />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 0 }}>
+              <Input label="E-mail" value="ana.lima@vortex.fit" onChange={() => { }} style={{ marginRight: 8 }} />
+              <Input label="Telefone" value="(11)99999-8888" onChange={() => { }} />
+            </div>
+            <Btn variant="lime" onClick={() => onShowToast("✅ Perfil salvo!")}>
+              <Icon n="check" s={14} c={C.bg} /> Salvar Perfil
+            </Btn>
+          </GlassCard>
+
+          {/* Audit Log */}
+          <GlassCard style={{ padding: 20 }}>
+            <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 14 }}>🔐 Log de Auditoria</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {auditLog.map((log, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "10px 12px", background: C.bg2, borderRadius: 9, border: `1px solid ${C.border}` }}>
+                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.lime, flexShrink: 0, marginTop: 5 }} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                      <span style={{ fontWeight: 700, fontSize: 12 }}>{log.action}</span>
+                      <span style={{ color: C.muted, fontSize: 11 }}>por {log.user}</span>
+                      <span style={{ color: C.dim, fontSize: 10, marginLeft: "auto" }}>{fmtAgo(log.ts)}</span>
+                    </div>
+                    <div style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>{log.detail}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+        </div>
+      );
+    }
+
+    // ── SOS Alerts Section ─────────────────────────────────────────────
+    function Alerts({ onShowToast }) {
+      const [alerts, setAlerts] = useState([]);
+      useEffect(() => {
+        const load = () => {
+          const raw = readLS("vortex_help_alerts", []);
+          setAlerts(raw);
+        };
+        load();
+        const iv = setInterval(load, 3000);
+        return () => clearInterval(iv);
+      }, []);
+
+      const markRead = (id) => {
+        const updated = alerts.map(a => a.id === id ? { ...a, read: true } : a);
+        setAlerts(updated);
+        writeLS("vortex_help_alerts", updated);
+      };
+      const markAllRead = () => {
+        const updated = alerts.map(a => ({ ...a, read: true }));
+        setAlerts(updated);
+        writeLS("vortex_help_alerts", updated);
+        onShowToast("✓ Todos os alertas marcados como lidos");
+      };
+      const unread = alerts.filter(a => !a.read).length;
+
+      return (
+        <div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+            <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 24, letterSpacing: 1 }}>
+              🆘 Alertas SOS
+              {unread > 0 && <span style={{ marginLeft: 8, background: C.orange, color: "#fff", borderRadius: 999, padding: "2px 10px", fontSize: 14, fontFamily: "'Oswald',sans-serif" }}>{unread}</span>}
+            </div>
+            {alerts.length > 0 && <Btn variant="ghost" size="sm" onClick={markAllRead}>✓ Marcar todos como lido</Btn>}
+          </div>
+
+          {alerts.length === 0
+            ? <div style={{ textAlign: "center", padding: "60px 20px", background: C.bg1, borderRadius: 16, border: `2px dashed ${C.border}` }}>
+              <div style={{ fontSize: 48, marginBottom: 14 }}>✅</div>
+              <div style={{ fontWeight: 700, fontSize: 15, color: C.green, marginBottom: 8 }}>Nenhum alerta SOS</div>
+              <div style={{ color: C.muted, fontSize: 13 }}>Todos os alunos estão bem!</div>
+            </div>
+            : alerts.map((a, i) => (
+              <div key={a.id || i} style={{
+                background: a.read ? "rgba(11,14,23,.85)" : "rgba(255,124,64,.07)",
+                border: `1px solid ${a.read ? C.border : "rgba(255,124,64,.4)"}`,
+                borderRadius: 13, padding: "14px 16px", marginBottom: 10,
+                display: "flex", alignItems: "flex-start", gap: 12,
+                boxShadow: a.read ? "none" : "0 0 20px rgba(255,124,64,.1)",
+                transition: "all .2s",
+              }}>
+                <div style={{
+                  width: 10, height: 10, borderRadius: "50%", background: a.read ? C.dim : C.orange, flexShrink: 0, marginTop: 4,
+                  animation: a.read ? "none" : "pulse 1.4s infinite"
+                }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
+                    <span style={{ fontWeight: 800, fontSize: 14 }}>{a.student}</span>
+                    {!a.read && <span style={{ background: "rgba(255,124,64,.15)", color: C.orange, border: "1px solid rgba(255,124,64,.3)", borderRadius: 999, padding: "2px 9px", fontSize: 10, fontWeight: 700 }}>🆘 NOVO</span>}
+                    <span style={{ color: C.muted, fontSize: 11, marginLeft: "auto" }}>{fmtAgo(a.ts)}</span>
+                  </div>
+                  <div style={{ background: C.bg3, borderRadius: 9, padding: "10px 12px", marginBottom: 8 }}>
+                    <div style={{ color: C.muted, fontSize: 11, fontWeight: 700, marginBottom: 3 }}>🏋️ EXERCÍCIO: {a.exercise}</div>
+                    {a.message && <div style={{ color: C.text, fontSize: 13, lineHeight: 1.6 }}>"{a.message}"</div>}
+                  </div>
+                  {!a.read && (
+                    <Btn size="sm" variant="lime" onClick={() => markRead(a.id)}>
+                      <Icon n="check" s={13} c={C.bg} /> Marcar como respondido
+                    </Btn>
+                  )}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      );
+    }
+
+    // ── Sidebar ────────────────────────────────────────────────────────
+    const NAV_ITEMS = [
+      { id: "dashboard", label: "Dashboard", icon: "grid", group: "PRINCIPAL" },
+      { id: "students", label: "Alunos", icon: "users", badge: "students" },
+      { id: "workouts", label: "Treinos", icon: "dumbbell" },
+      { id: "diets", label: "Dietas", icon: "salad" },
+      { id: "measures", label: "Fichas & Medidas", icon: "ruler" },
+      { id: "finance", label: "Financeiro", icon: "dollar", group: "GESTÃO" },
+      { id: "comms", label: "Comunicação", icon: "send" },
+      { id: "reports", label: "Relatórios", icon: "chart" },
+      { id: "gamification", label: "Gamificação", icon: "trophy" },
+      { id: "alerts", label: "Alertas SOS", icon: "alert", badge: "sos", group: "SUPORTE" },
+      { id: "settings", label: "Configurações", icon: "settings" },
+    ];
+
+    function Sidebar({ page, setPage, students, sosCount, collapsed, setCollapsed, isMobile }) {
+      const alertStudents = students.filter(s => statusOf(s) === "alert").length;
+      return (
+        <aside style={{
+          position: isMobile ? "fixed" : "sticky",
+          top: 0, left: 0,
+          width: isMobile ? 260 : (collapsed ? 60 : 240),
+          height: isMobile ? "100%" : "100vh",
+          flexShrink: isMobile ? undefined : 0,
+          background: "rgba(6,8,14,0.98)",
+          borderRight: `1px solid ${C.border}`,
+          display: "flex", flexDirection: "column",
+          overflow: "hidden",
+          zIndex: isMobile ? 300 : 100,
+          transition: isMobile
+            ? "transform .3s cubic-bezier(.4,0,.2,1)"
+            : "width .3s cubic-bezier(.4,0,.2,1)",
+          transform: isMobile
+            ? (collapsed ? "translateX(-270px)" : "translateX(0)")
+            : "none",
+          boxShadow: (isMobile && !collapsed) ? "6px 0 30px rgba(0,0,0,.8)" : "none",
+        }}>
+          {/* Logo */}
+          <div style={{
+            padding: collapsed ? "14px 12px" : "20px 18px 16px",
+            borderBottom: `1px solid ${C.border}`,
+            display: "flex", alignItems: "center", gap: 10, flexShrink: 0,
+            overflow: "hidden", whiteSpace: "nowrap",
+          }}>
+            <div style={{
+              width: 32, height: 32, borderRadius: 8, flexShrink: 0,
+              background: `linear-gradient(135deg,${C.lime},#7ecb20)`,
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              <Icon n="zap" s={16} c={C.bg} w={2.5} />
+            </div>
+            {!collapsed && (
+              <div>
+                <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 20, letterSpacing: 3, color: C.lime, lineHeight: 1 }}>VORTEX</div>
+                <div style={{ color: C.muted, fontSize: 10, marginTop: 1, letterSpacing: .5 }}>Painel do Personal</div>
+              </div>
+            )}
+          </div>
+
+          {/* Nav */}
+          <nav style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: "8px 8px" }}>
+            {NAV_ITEMS.map((item, i) => {
+              const active = page === item.id;
+              const badge = item.badge === "students" ? alertStudents : item.badge === "sos" ? sosCount : 0;
+              const prevItem = NAV_ITEMS[i - 1];
+              const showGroup = item.group && item.group !== prevItem?.group;
+              return (
+                <div key={item.id}>
+                  {showGroup && !collapsed && (
+                    <div style={{
+                      color: C.dim, fontSize: 10, fontWeight: 700, letterSpacing: 1,
+                      padding: "14px 10px 6px", textTransform: "uppercase"
+                    }}>{item.group}</div>
+                  )}
+                  <button
+                    onClick={() => setPage(item.id)}
+                    aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
+                    style={{
+                      width: "100%", display: "flex", alignItems: "center",
+                      gap: 10, padding: collapsed ? "10px 12px" : "10px 12px",
+                      borderRadius: 10, border: "none", cursor: "pointer",
+                      background: active ? "rgba(200,241,53,.1)" : "transparent",
+                      color: active ? C.lime : C.muted,
+                      fontFamily: "'Oswald',sans-serif", fontWeight: active ? 600 : 400, fontSize: 13,
+                      transition: "all .15s", textAlign: "left",
+                      whiteSpace: "nowrap", overflow: "hidden",
+                      borderLeft: active ? `2px solid ${C.lime}` : "2px solid transparent",
+                      marginBottom: 2,
+                    }}
+                    onMouseEnter={e => { if (!active) { e.currentTarget.style.background = "rgba(255,255,255,.05)"; e.currentTarget.style.color = C.text; } }}
+                    onMouseLeave={e => { if (!active) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; } }}
+                  >
+                    <div style={{ position: "relative", flexShrink: 0 }}>
+                      <Icon n={item.icon} s={17} c={active ? C.lime : undefined} w={active ? 2.2 : 2} />
+                      {badge > 0 && <div style={{
+                        position: "absolute", top: -5, right: -7,
+                        background: item.id === "alerts" ? C.orange : C.red,
+                        color: "#fff", borderRadius: 999, fontSize: 9, fontWeight: 900,
+                        minWidth: 16, height: 16, display: "flex", alignItems: "center", justifyContent: "center",
+                        padding: "0 3px", border: `2px solid ${C.bg}`,
+                      }}>{badge}</div>}
+                    </div>
+                    {!collapsed && <span>{item.label}</span>}
+                  </button>
+                </div>
+              );
+            })}
+          </nav>
+
+          {/* New Student Button */}
+          {!collapsed && (
+            <div style={{ padding: "10px 10px 8px", flexShrink: 0 }}>
+              <button
+                onClick={() => setPage("students")}
+                style={{
+                  width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
+                  padding: "11px", borderRadius: 11, border: "none", cursor: "pointer",
+                  background: C.g1, color: C.bg, fontFamily: "'Oswald',sans-serif", fontWeight: 800, fontSize: 13,
+                  boxShadow: "0 0 20px rgba(200,241,53,.25)",
+                }}>
+                <Icon n="plus" s={14} c={C.bg} w={2.5} /> + Novo Aluno
+              </button>
+            </div>
+          )}
+
+          {/* Coach profile */}
+          <div style={{
+            padding: collapsed ? "10px 12px" : "12px 14px",
+            borderTop: `1px solid ${C.border}`,
+            display: "flex", alignItems: "center", gap: 10, flexShrink: 0,
+            overflow: "hidden", whiteSpace: "nowrap",
+          }}>
+            <div style={{
+              width: 32, height: 32, borderRadius: 9, flexShrink: 0,
+              background: "linear-gradient(135deg,rgba(200,241,53,.3),rgba(200,241,53,.5))",
+              border: `1.5px solid rgba(200,241,53,.5)`,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontFamily: "'Bebas Neue',sans-serif", fontWeight: 900, fontSize: 13, color: C.lime,
+            }}>AL</div>
+            {!collapsed && (
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 700, fontSize: 12, color: C.text }}>Ana Lima</div>
+                <div style={{ color: C.muted, fontSize: 10 }}>Personal Trainer</div>
+              </div>
+            )}
+            {!collapsed && <button onClick={() => setCollapsed(true)} style={{ background: "none", border: "none", cursor: "pointer", color: C.dim, padding: 2 }}><Icon n="chevL" s={14} /></button>}
+          </div>
+        </aside>
+      );
+    }
+
+    // ── Topbar ─────────────────────────────────────────────────────────
+    function Topbar({ page, gymId, setGymId, collapsed, setCollapsed, search, setSearch, sosCount, isMobile }) {
+      const pageTitles = {
+        dashboard: "Dashboard", students: "Alunos", workouts: "Treinos", diets: "Dietas",
+        measures: "Fichas & Medidas", finance: "Financeiro", comms: "Comunicação",
+        reports: "Relatórios", gamification: "Gamificação", alerts: "Alertas SOS", settings: "Configurações",
+      };
+      return (
+        <div style={{
+          position: "sticky", top: 0, zIndex: 90,
+          background: "rgba(6,8,14,0.96)", backdropFilter: "blur(20px)",
+          borderBottom: `1px solid ${C.border}`,
+          height: 54, display: "flex", alignItems: "center", gap: 8, padding: "0 12px",
+          flexShrink: 0,
+        }}>
+          <button onClick={() => setCollapsed(p => !p)} style={{
+            background: C.bg2, border: `1px solid ${C.border}`, borderRadius: 8,
+            width: 34, height: 34, display: "flex", alignItems: "center", justifyContent: "center",
+            cursor: "pointer", color: C.muted, flexShrink: 0,
+          }}>
+            <Icon n="menu" s={15} />
+          </button>
+
+          <div style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 20, letterSpacing: 1, color: C.text, whiteSpace: "nowrap" }}>
+            {pageTitles[page] || ""}
+          </div>
+
+          {!isMobile && <select value={gymId} onChange={e => setGymId(e.target.value)} style={{
+            padding: "5px 10px", borderRadius: 8, border: `1px solid ${C.border}`,
+            background: C.bg2, color: C.muted, fontSize: 12, outline: "none", cursor: "pointer",
+          }}>
+            {GYMS.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+          </select>}
+
+          {!isMobile && <div style={{ position: "relative", flex: 1, maxWidth: 280 }}>
+            <div style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
+              <Icon n="search" s={13} c={C.muted} />
+            </div>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar alunos..."
+              style={{
+                width: "100%", padding: "7px 12px 7px 30px", borderRadius: 9, border: `1px solid ${C.border}`,
+                background: C.bg1, color: C.text, fontSize: 12, outline: "none"
+              }} />
+          </div>}
+
+          <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
+            {/* Online indicator */}
+            <div style={{ display: "flex", alignItems: "center", gap: 5, padding: "5px 10px", background: C.bg2, borderRadius: 8, border: `1px solid ${C.border}` }}>
+              <div style={{ width: 7, height: 7, borderRadius: "50%", background: C.green, animation: "pulse 2s infinite" }} />
+              <span style={{ color: C.green, fontSize: 11, fontWeight: 600 }}>Online</span>
+            </div>
+
+            {/* SOS Bell */}
+            <div style={{
+              position: "relative", width: 34, height: 34, borderRadius: 8, border: `1px solid ${C.border}`,
+              background: sosCount > 0 ? "rgba(255,124,64,.1)" : C.bg2, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer"
+            }}>
+              <Icon n="bell" s={15} c={sosCount > 0 ? C.orange : C.muted} />
+              {sosCount > 0 && <div style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: "50%", background: C.orange, animation: "pulse 1.4s infinite" }} />}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ── Main App ───────────────────────────────────────────────────────
+    function VortexCoachApp() {
+      const [page, setPage] = useState("dashboard");
+      const [gymId, setGymId] = useState("g1");
+      const [theme, setTheme] = useState(readLS("vortex_coach_theme", "lime-neon"));
+      const [collapsed, setCollapsed] = useState(true);
+      const [isMobile, setIsMobile] = useState(true);
+
+      useEffect(() => {
+        const check = () => {
+          const m = window.innerWidth <= 900;
+          setIsMobile(m);
+          if (!m) setCollapsed(false);
+        };
+        check();
+        window.addEventListener('resize', check);
+        return () => window.removeEventListener('resize', check);
+      }, []);
+      const [search, setSearch] = useState("");
+      const [toast, setToast] = useState(null);
+      const [sosCount, setSosCount] = useState(0);
+
+      const [students, setStudents] = useState(() => readLS("vortex_students", INIT_STUDENTS));
+      const [workouts, setWorkouts] = useState(() => {
+        const saved = readLS("vortex_wk", []);
+        if (saved.length > 0) {
+          return saved.map(w => ({ ...w, stuId: INIT_STUDENTS.find(s => s.name === w.stu)?.id || w.stuId }));
+        }
+        return INIT_WORKOUTS;
+      });
+      const [diets, setDiets] = useState(() => readLS("vortex_dt_obj", INIT_DIETS));
+      const [measures, setMeasures] = useState(() => readLS("vortex_measures_obj", INIT_MEASURES));
+
+      // Sync theme
+      useEffect(() => { writeLS("vortex_coach_theme", theme); }, [theme]);
+
+      // Poll SOS alerts
+      useEffect(() => {
+        const poll = () => {
+          const alerts = readLS("vortex_help_alerts", []);
+          setSosCount(alerts.filter(a => !a.read).length);
+        };
+        poll();
+        const iv = setInterval(poll, 3000);
+        return () => clearInterval(iv);
+      }, []);
+
+      // Sync workouts to localStorage format the student app reads
+      useEffect(() => {
+        const formatted = workouts.map(w => ({
+          id: w.id,
+          stu: students.find(s => s.id === w.stuId)?.name || "",
+          name: w.name, exs: w.exs, dur: w.dur, updAt: w.updAt || Date.now(),
+        }));
+        writeLS("vortex_wk", formatted);
+      }, [workouts, students]);
+
+      // Sync diets
+      useEffect(() => {
+        writeLS("vortex_dt_obj", diets);
+        const formatted = diets.map(d => ({
+          id: d.id, stu: students.find(s => s.id === d.stuId)?.name || "",
+          name: d.name, cal: d.cal, prot: d.prot, carb: d.carb, fat: d.fat, obs: d.obs, updAt: d.updAt,
+        }));
+        writeLS("vortex_dt", formatted);
+      }, [diets, students]);
+
+      // Sync measures
+      useEffect(() => {
+        writeLS("vortex_measures_obj", measures);
+        const formatted = Object.entries(measures).reduce((acc, [stuId, ms]) => {
+          acc[1] = acc[1] || [];
+          ms.forEach(m => acc[1].push({ ...m, stuId: parseInt(stuId) }));
+          return acc;
+        }, {});
+        writeLS("vortex_measures", formatted);
+      }, [measures]);
+
+      const showToast = useCallback((msg, type = "success") => { setToast({ msg, type }); }, []);
+
+      const filteredStudents = search
+        ? students.filter(s => s.name.toLowerCase().includes(search.toLowerCase()) || s.plan.toLowerCase().includes(search.toLowerCase()))
+        : students;
+
+      const renderPage = () => {
+        const props = { students: filteredStudents, setStudents, onShowToast: showToast };
+        switch (page) {
+          case "dashboard": return <Dashboard {...props} workouts={workouts} onNavigate={setPage} />;
+          case "students": return <Students {...props} workouts={workouts} />;
+          case "workouts": return <Workouts {...props} workouts={workouts} setWorkouts={setWorkouts} />;
+          case "diets": return <Diets {...props} diets={diets} setDiets={setDiets} />;
+          case "measures": return <Measures {...props} measures={measures} setMeasures={setMeasures} />;
+          case "finance": return <Finance {...props} />;
+          case "comms": return <Communications {...props} />;
+          case "reports": return <Reports {...props} workouts={workouts} />;
+          case "gamification": return <Gamification {...props} />;
+          case "alerts": return <Alerts onShowToast={showToast} />;
+          case "settings": return <Settings gymId={gymId} setGymId={setGymId} theme={theme} setTheme={setTheme} onShowToast={showToast} />;
+          default: return <Dashboard {...props} workouts={workouts} onNavigate={setPage} />;
+        }
+      };
+
+      return (
+        <div style={{
+          display: "flex", flexDirection: "row",
+          width: "100%", height: "100svh",
+          background: C.bg, color: C.text,
+          fontFamily: "'Oswald',system-ui,sans-serif",
+          overflow: "hidden",
+        }}>
+          {/* CSS Animations + Fonts */}
+          <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;500;600;700;900&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #06080e; }
+        input, textarea, select, button { font-family: 'Oswald', system-ui, sans-serif; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(200,241,53,.2); border-radius: 4px; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pageIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+        .page-content { animation: pageIn .25s ease; }
+        button:focus-visible { outline: 2px solid #c8f135; outline-offset: 2px; }
+        select option { background: #10141f; color: #e8edf8; }
+        @media (max-width: 768px) {
+          .sidebar-mobile { position: fixed !important; transform: translateX(-100%); }
+          .sidebar-mobile.open { transform: translateX(0) !important; box-shadow: 8px 0 32px rgba(0,0,0,.7); }
+        }
+      `}</style>
+
+          {!isMobile && <ParticlesBg />}
+
+          {/* Sidebar */}
+          {/* Backdrop */}
+          <div onClick={() => setCollapsed(true)} style={{
+            position: "fixed", inset: 0,
+            background: "rgba(0,0,0,.55)",
+            zIndex: 299,
+            opacity: (isMobile && !collapsed) ? 1 : 0,
+            pointerEvents: (isMobile && !collapsed) ? "auto" : "none",
+            transition: "opacity .25s",
+          }} />
+          <Sidebar
+            page={page}
+            setPage={(p) => { setPage(p); setSearch(""); if (isMobile) setCollapsed(true); }}
+            students={students} sosCount={sosCount}
+            collapsed={collapsed} setCollapsed={setCollapsed}
+            isMobile={isMobile}
+          />
+
+          {/* Main */}
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, overflow: "hidden" }}>
+            <Topbar
+              page={page} gymId={gymId} setGymId={setGymId}
+              collapsed={collapsed} setCollapsed={setCollapsed}
+              search={search} setSearch={setSearch}
+              sosCount={sosCount} isMobile={isMobile}
+            />
+            <main style={{ flex: 1, overflowY: "auto", overflowX: "hidden", minHeight: 0, padding: isMobile ? "14px 12px 90px" : "22px 24px 48px", WebkitOverflowScrolling: "touch" }}>
+              <div className="page-content" key={page}>
+                {renderPage()}
+              </div>
+            </main>
+          </div>
+
+          {isMobile && (
+            <nav style={{
+              position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 400,
+              background: "rgba(6,8,14,0.97)",
+              borderTop: `1px solid ${C.border}`,
+              display: "flex", justifyContent: "space-around",
+              padding: "6px 0 10px",
+            }}>
+              {[
+                { id: "dashboard", icon: "grid", label: "Home" },
+                { id: "students", icon: "users", label: "Alunos" },
+                { id: "workouts", icon: "dumbbell", label: "Treinos" },
+                { id: "finance", icon: "dollar", label: "Financ." },
+                { id: "alerts", icon: "alert", label: "SOS", badge: sosCount },
+              ].map(t => {
+                const active = page === t.id;
+                return (
+                  <button key={t.id}
+                    onClick={() => { setPage(t.id); setCollapsed(true); }}
+                    aria-label={t.label}
+                    style={{
+                      flex: 1, background: "none", border: "none", cursor: "pointer",
+                      display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
+                      padding: "4px 2px", WebkitTapHighlightColor: "transparent",
+                      borderTop: active ? `2px solid ${C.lime}` : "2px solid transparent",
+                      color: active ? C.lime : C.dim,
+                    }}>
+                    <div style={{ position: "relative" }}>
+                      <Icon n={t.icon} s={20} c={active ? C.lime : C.dim} w={active ? 2.5 : 2} />
+                      {t.badge > 0 && <div style={{
+                        position: "absolute", top: -4, right: -6,
+                        background: C.orange, color: "#fff", borderRadius: 999,
+                        fontSize: 9, fontWeight: 900, minWidth: 15, height: 15,
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        border: `2px solid ${C.bg}`,
+                      }}>{t.badge}</div>}
+                    </div>
+                    <span style={{ fontSize: 9, fontWeight: active ? 700 : 400 }}>{t.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+          {toast && <Toast msg={toast.msg} type={toast.type} onHide={() => setToast(null)} />}
+        </div>
+      );
+    }
+
+
+    ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(VortexCoachApp));
+    document.getElementById('ld').style.display = 'none';
+
+  </script>
+</body>
+
+</html>
